@@ -254,7 +254,8 @@
       "wearHistory": "Cronologia utilizzi",
       "wears": "utilizzi",
       "wearsSinceWash": "Utilizzi dal lavaggio: {current}/{max}",
-      "wornCount": "{count, plural, one {Indossato # volta} other {Indossato # volte}}"
+      "wornCount": "{count, plural, one {Indossato # volta} other {Indossato # volte}}",
+      "outfitsWithItem": "In {count, plural, one {# outfit} other {# outfit}}"
     },
     "washInterval": "Intervallo lavaggio"
   },

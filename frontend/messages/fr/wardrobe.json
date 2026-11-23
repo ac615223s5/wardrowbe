@@ -254,7 +254,8 @@
       "wearHistory": "Historique des portés",
       "wears": "ports",
       "wearsSinceWash": "Ports depuis le lavage : {current}/{max}",
-      "wornCount": "{count, plural, one {Porté # fois} other {Porté # fois}}"
+      "wornCount": "{count, plural, one {Porté # fois} other {Porté # fois}}",
+      "outfitsWithItem": "Dans {count, plural, one {# tenue} other {# tenues}}"
     },
     "washInterval": "Intervalle de lavage"
   },

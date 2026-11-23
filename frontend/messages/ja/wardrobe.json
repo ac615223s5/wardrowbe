@@ -254,7 +254,8 @@
       "wearHistory": "着用履歴",
       "wears": "着用回数",
       "wearsSinceWash": "洗濯後の着用：{current}/{max}",
-      "wornCount": "{count, plural, one {# 回着用} other {# 回着用}}"
+      "wornCount": "{count, plural, one {# 回着用} other {# 回着用}}",
+      "outfitsWithItem": "{count}件のコーデに使用"
     },
     "washInterval": "洗濯間隔"
   },

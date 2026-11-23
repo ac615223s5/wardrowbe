@@ -254,7 +254,8 @@
       "wearHistory": "穿著紀錄",
       "wears": "次穿著",
       "wearsSinceWash": "洗滌後穿著次數：{current}/{max}",
-      "wornCount": "{count, plural, one {已穿著 # 次} other {已穿著 # 次}}"
+      "wornCount": "{count, plural, one {已穿著 # 次} other {已穿著 # 次}}",
+      "outfitsWithItem": "用於 {count} 套搭配"
     },
     "washInterval": "洗滌間隔"
   },

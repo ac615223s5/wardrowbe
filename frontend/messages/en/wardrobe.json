@@ -254,7 +254,8 @@
       "wearHistory": "Wear History",
       "wears": "wears",
       "wearsSinceWash": "Wears since wash: {current}/{max}",
-      "wornCount": "{count, plural, one {Worn # time} other {Worn # times}}"
+      "wornCount": "{count, plural, one {Worn # time} other {Worn # times}}",
+      "outfitsWithItem": "In {count, plural, one {# outfit} other {# outfits}}"
     },
     "washInterval": "Wash Interval"
   },

@@ -38,6 +38,7 @@ class OutfitListFilters:
     search: str | None = None
     occasions: list[str] | None = None
     cloned_from_outfit_id: UUID | None = None
+    item_id: UUID | None = None
 
 
 E = TypeVar("E", bound=StrEnum)
@@ -162,6 +163,9 @@ class OutfitService:
 
         if filters.cloned_from_outfit_id is not None:
             clauses.append(Outfit.cloned_from_outfit_id == filters.cloned_from_outfit_id)
+
+        if filters.item_id is not None:
+            clauses.append(Outfit.items.any(OutfitItem.item_id == filters.item_id))
 
         return clauses
 

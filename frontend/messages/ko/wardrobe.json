@@ -254,7 +254,8 @@
       "wearHistory": "착용 기록",
       "wears": "착용 횟수",
       "wearsSinceWash": "세탁 후 착용: {current}/{max}",
-      "wornCount": "{count, plural, other {#회 착용}}"
+      "wornCount": "{count, plural, other {#회 착용}}",
+      "outfitsWithItem": "코디 {count}개에 포함"
     },
     "washInterval": "세탁 주기"
   },
