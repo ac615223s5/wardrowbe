@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime, timedelta
 from itertools import combinations
 from uuid import UUID
@@ -110,9 +111,13 @@ class StudioService:
         formality: str | None = None,
         palette: list[str] | None = None,
         notes: str | None = None,
+        default_name: str | None = None,
     ) -> Outfit:
         items = await validate_item_ownership(self.db, user.id, item_ids)
         ordered = self._order_items_canonically(items)
+
+        if not name and default_name:
+            name = await self._next_free_name(user.id, default_name)
 
         # Marking an undated outfit worn means it was worn today, as wear_today assumes.
         if mark_worn and scheduled_for is None:
@@ -154,6 +159,29 @@ class StudioService:
 
         await self.db.flush()
         return await self._reload_outfit(outfit.id)
+
+    async def _next_free_name(self, user_id: UUID, base: str) -> str:
+        """Return ``base``, or ``base N`` with the lowest N >= 2 no other outfit of this user has."""
+        escaped = base.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        rows = await self.db.execute(
+            select(Outfit.name).where(
+                Outfit.user_id == user_id,
+                Outfit.name.like(f"{escaped}%", escape="\\"),
+            )
+        )
+        suffix = re.compile(rf"{re.escape(base)} (\d+)")
+        taken: set[int] = set()
+        for (existing,) in rows:
+            if existing == base:
+                taken.add(1)
+            elif m := suffix.fullmatch(existing):
+                taken.add(int(m.group(1)))
+        if 1 not in taken:
+            return base
+        n = 2
+        while n in taken:
+            n += 1
+        return f"{base} {n}"
 
     async def create_wore_instead(
         self,

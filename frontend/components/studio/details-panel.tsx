@@ -23,8 +23,10 @@ interface DetailsPanelProps {
   name: string;
   occasion: string | null;
   onNameChange: (name: string) => void;
-  onOccasionChange: (occasion: string) => void;
+  onOccasionChange: (occasion: string | null) => void;
   onAiMerge: (merged: StudioItem[]) => void;
+  /** Name used when the field is left blank; shown as the placeholder. */
+  defaultName?: string;
 }
 
 function toStudioItem(item: OutfitItem): StudioItem {
@@ -45,6 +47,7 @@ export function DetailsPanel({
   onNameChange,
   onOccasionChange,
   onAiMerge,
+  defaultName,
 }: DetailsPanelProps) {
   const typeLabel = useTypeLabel();
   const itemLabel = (item: StudioItem) => item.name || typeLabel(item.type);
@@ -54,14 +57,14 @@ export function DetailsPanel({
   const warnings = computeWarnings(items, t);
 
   const handleAiAssist = async () => {
-    if (items.length === 0 || !occasion) {
+    if (items.length === 0) {
       toast.error(t('aiAssistError'));
       return;
     }
     setAiLoading(true);
     try {
       const result = await api.post<Outfit>('/outfits/suggest', {
-        occasion,
+        occasion: occasion ?? undefined,
         include_items: items.map((i) => i.id),
       });
 
@@ -93,17 +96,12 @@ export function DetailsPanel({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="studio-name" className="flex items-center gap-1">
-          {t('name')}
-          <span className="text-xs text-muted-foreground font-normal ml-1">
-            {t('nameRequired')}
-          </span>
-        </Label>
+        <Label htmlFor="studio-name">{t('name')}</Label>
         <Input
           id="studio-name"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
-          placeholder={t('namePlaceholder')}
+          placeholder={defaultName ?? t('namePlaceholder')}
           maxLength={100}
         />
       </div>
@@ -111,14 +109,14 @@ export function DetailsPanel({
       <div className="space-y-2">
         <Label className="flex items-center gap-1">
           {t('occasion')}
-          <span className="text-destructive" aria-label={t('required')}>*</span>
+          <span className="text-xs text-muted-foreground font-normal ml-1">
+            {t('optional')}
+          </span>
         </Label>
-        <OccasionChips selected={occasion} onSelect={onOccasionChange} />
-        {!occasion && (
-          <p className="text-xs text-muted-foreground mt-1">
-            {t('pickOccasion')}
-          </p>
-        )}
+        <OccasionChips
+          selected={occasion}
+          onSelect={(o) => onOccasionChange(o === occasion ? null : o)}
+        />
       </div>
 
       {warnings.length > 0 && (
@@ -141,7 +139,7 @@ export function DetailsPanel({
           type="button"
           variant="outline"
           className="w-full"
-          disabled={items.length === 0 || !occasion || aiLoading}
+          disabled={items.length === 0 || aiLoading}
           onClick={handleAiAssist}
         >
           {aiLoading ? (

@@ -30,7 +30,7 @@ export type StudioAction =
   | { type: 'REMOVE_ITEM'; itemId: string }
   | { type: 'TOGGLE_ITEM'; item: StudioItem }
   | { type: 'SET_NAME'; name: string }
-  | { type: 'SET_OCCASION'; occasion: string }
+  | { type: 'SET_OCCASION'; occasion: string | null }
   | { type: 'REPLACE_CANVAS'; items: StudioItem[] }
   | { type: 'LOAD'; state: Partial<StudioEditorState> }
   | { type: 'RESET' };

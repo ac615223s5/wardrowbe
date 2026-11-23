@@ -19,6 +19,7 @@ interface ItemPickerProps {
   hideNeedsWash?: boolean;
   filterType?: string;
   emptyMessage?: string;
+  /** Fixed height for an internally scrolling grid; omit to let the grid grow with the page. */
   heightClass?: string;
 }
 
@@ -28,7 +29,7 @@ export function ItemPicker({
   hideNeedsWash = true,
   filterType,
   emptyMessage,
-  heightClass = 'h-[360px]',
+  heightClass,
 }: ItemPickerProps) {
   const typeLabel = useTypeLabel();
   const t = useTranslations('outfits.itemPicker');
@@ -38,6 +39,7 @@ export function ItemPicker({
   const [accumulatedItems, setAccumulatedItems] = useState<Item[]>([]);
   const [accVersion, setAccVersion] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -88,6 +90,20 @@ export function ItemPicker({
     }
   }, [hasMore, isFetching]);
 
+  // Re-observe after each fetch so a sentinel that stays in view keeps loading pages.
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore || isFetching) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, isFetching, loadMore]);
+
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
       const target = e.target as HTMLDivElement;
@@ -112,8 +128,8 @@ export function ItemPicker({
 
       <div
         ref={scrollContainerRef}
-        onScroll={handleScroll}
-        className={cn('overflow-y-auto py-2 -mx-1 px-1', heightClass)}
+        onScroll={heightClass ? handleScroll : undefined}
+        className={cn('py-2 -mx-1 px-1', heightClass && ['overflow-y-auto', heightClass])}
       >
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
           {items.map((item) => {
@@ -162,6 +178,8 @@ export function ItemPicker({
             );
           })}
         </div>
+
+        <div ref={sentinelRef} aria-hidden="true" />
 
         {isLoading && (
           <div className="flex items-center justify-center py-8">

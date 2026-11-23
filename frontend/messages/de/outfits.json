@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "{count, plural, one {# Stück} other {# Stücke}} von der KI hinzugefügt",
-    "aiAssistError": "Wähle zuerst mindestens ein Stück und einen Anlass",
+    "aiAssistError": "Wähle zuerst mindestens ein Teil aus",
     "aiFailed": "KI-Assistent fehlgeschlagen",
     "aiNoSuggestions": "Die KI hatte keine neuen Stücke vorzuschlagen",
     "aiThinking": "Die KI denkt nach...",
     "letAiFinish": "KI vervollständigen lassen",
     "name": "Name",
     "namePlaceholder": "Brunch am Freitag",
-    "nameRequired": "(für das Lookbook erforderlich)",
-    "required": "erforderlich",
     "occasion": "Anlass",
-    "pickOccasion": "Wähle vor dem Speichern einen Anlass.",
     "skippedItem": "{name} übersprungen: Platz bereits belegt durch {other}",
     "warnings": {
       "multipleBottoms": "Mehrere Unterteile ausgewählt.",
       "noBottoms": "Kein Unterteil ausgewählt.",
       "noFootwear": "Keine Schuhe ausgewählt.",
       "noTop": "Kein Oberteil ausgewählt."
-    }
+    },
+    "optional": "optional"
   },
   "empty": {
     "ai": "Noch keine KI-Vorschläge.",
@@ -136,7 +134,6 @@
       "notFound": "Outfit nicht gefunden",
       "notFoundDesc": "Dieses Outfit existiert nicht mehr. Möglicherweise wurde es in einem anderen Tab oder auf einem anderen Gerät gelöscht."
     },
-    "nameRequired": "Gib deinem Lookbook-Eintrag vor dem Speichern einen Namen",
     "outfitUpdated": "Outfit aktualisiert",
     "saveChanges": "Änderungen speichern",
     "saveError": "Outfit konnte nicht gespeichert werden",
@@ -151,9 +148,7 @@
       "yourWardrobe": "Dein Kleiderschrank"
     },
     "validation": {
-      "needItem": "Wähle mindestens ein Stück",
-      "needItemAndOccasion": "Wähle mindestens ein Stück und einen Anlass",
-      "needOccasion": "Wähle einen Anlass"
+      "needItem": "Wähle mindestens ein Stück"
     },
     "wearToday": "Heute tragen",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "Getragene Outfits können nicht bearbeitet werden, weil sie zu deinem Trageverlauf gehören.",
       "saveAsNew": "Als neues speichern",
       "title": "Dieses Outfit wurde bereits getragen"
-    }
+    },
+    "defaultName": "Outfit · {date}"
   },
   "newOutfit": "Neues Outfit",
   "search": "Lookbook durchsuchen...",

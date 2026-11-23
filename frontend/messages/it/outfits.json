@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "{count, plural, one {# capo aggiunto dall’IA} other {# capi aggiunti dall’IA}}",
-    "aiAssistError": "Scegli almeno un capo e un'occasione prima",
+    "aiAssistError": "Scegli prima almeno un capo",
     "aiFailed": "Assistenza IA fallita",
     "aiNoSuggestions": "L'IA non aveva nuovi capi da suggerire",
     "aiThinking": "L'IA sta pensando...",
     "letAiFinish": "Lascia completare all'IA",
     "name": "Nome",
     "namePlaceholder": "Brunch del venerdì",
-    "nameRequired": "(obbligatorio per il lookbook)",
-    "required": "obbligatorio",
     "occasion": "Occasione",
-    "pickOccasion": "Scegli un'occasione prima di salvare.",
     "skippedItem": "Impossibile aggiungere {name}: il posto è già occupato da {other}",
     "warnings": {
       "multipleBottoms": "Più bassi selezionati.",
       "noBottoms": "Nessun basso selezionato.",
       "noFootwear": "Nessuna calzatura selezionata.",
       "noTop": "Nessun alto selezionato."
-    }
+    },
+    "optional": "facoltativo"
   },
   "empty": {
     "ai": "Nessun suggerimento IA ancora.",
@@ -136,7 +134,6 @@
       "notFound": "Outfit non trovato",
       "notFoundDesc": "Questo outfit non esiste più. Potrebbe essere stato eliminato da un'altra scheda o dispositivo."
     },
-    "nameRequired": "Dai un nome alla tua voce del lookbook prima di salvare",
     "outfitUpdated": "Outfit aggiornato",
     "saveChanges": "Salva modifiche",
     "saveError": "Salvataggio dell'outfit non riuscito",
@@ -151,9 +148,7 @@
       "yourWardrobe": "Il tuo guardaroba"
     },
     "validation": {
-      "needItem": "Scegli almeno un capo",
-      "needItemAndOccasion": "Scegli almeno un capo e un'occasione",
-      "needOccasion": "Scegli un'occasione"
+      "needItem": "Scegli almeno un capo"
     },
     "wearToday": "Indossa oggi",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "Gli outfit indossati non possono essere modificati perché fanno parte della tua cronologia.",
       "saveAsNew": "Salva come nuovo",
       "title": "Questo outfit è stato indossato"
-    }
+    },
+    "defaultName": "Outfit · {date}"
   },
   "newOutfit": "Nuovo outfit",
   "search": "Cerca nel lookbook...",

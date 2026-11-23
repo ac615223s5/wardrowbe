@@ -1168,8 +1168,11 @@ class StudioCreateRequest(OutfitAttributeFields):
     model_config = ConfigDict(extra="forbid")
 
     items: list[UUID] = Field(min_length=1, max_length=20)
-    occasion: Occasion
+    occasion: Occasion | None = None
     name: Annotated[str | None, Field(max_length=100)] = None
+    # Used when `name` is empty; numbered (" 2", " 3", ...) if another outfit already has it.
+    # Capped below the name column so a suffix still fits.
+    default_name: Annotated[str | None, Field(max_length=90)] = None
     scheduled_for: date | None = None
     mark_worn: bool = False
     source_item_id: UUID | None = None
@@ -1226,7 +1229,7 @@ async def create_studio_outfit(
         outfit = await service.create_from_scratch(
             user=current_user,
             item_ids=request.items,
-            occasion=request.occasion,
+            occasion=request.occasion or _default_occasion(current_user),
             name=request.name,
             scheduled_for=request.scheduled_for,
             mark_worn=request.mark_worn,
@@ -1235,6 +1238,7 @@ async def create_studio_outfit(
             formality=request.formality,
             palette=request.palette,
             notes=request.notes,
+            default_name=request.default_name,
         )
     except ItemOwnershipError:
         raise HTTPException(

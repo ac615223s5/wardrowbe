@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "{count, plural, one {# article ajouté} other {# articles ajoutés}} par l’IA",
-    "aiAssistError": "Choisissez au moins un article et une occasion d'abord",
+    "aiAssistError": "Choisissez d'abord au moins un vêtement",
     "aiFailed": "Échec de l'assistance IA",
     "aiNoSuggestions": "L'IA n'avait pas de nouveaux articles à suggérer",
     "aiThinking": "L'IA réfléchit...",
     "letAiFinish": "Laisser l'IA terminer",
     "name": "Nom",
     "namePlaceholder": "Brunch du vendredi",
-    "nameRequired": "(requis pour le lookbook)",
-    "required": "obligatoire",
     "occasion": "Occasion",
-    "pickOccasion": "Choisissez une occasion avant de sauvegarder.",
     "skippedItem": "Impossible d’ajouter {name} : la place est déjà prise par {other}",
     "warnings": {
       "multipleBottoms": "Plusieurs bas sélectionnés.",
       "noBottoms": "Aucun bas sélectionné.",
       "noFootwear": "Aucune chaussure sélectionnée.",
       "noTop": "Aucun haut sélectionné."
-    }
+    },
+    "optional": "facultatif"
   },
   "empty": {
     "ai": "Pas encore de suggestions IA.",
@@ -136,7 +134,6 @@
       "notFound": "Tenue introuvable",
       "notFoundDesc": "Cette tenue n'existe plus. Elle a peut-être été supprimée depuis un autre onglet ou appareil."
     },
-    "nameRequired": "Donnez un nom à votre entrée de lookbook avant de sauvegarder",
     "outfitUpdated": "Tenue mise à jour",
     "saveChanges": "Enregistrer les modifications",
     "saveError": "Échec de la sauvegarde de la tenue",
@@ -151,9 +148,7 @@
       "yourWardrobe": "Votre garde-robe"
     },
     "validation": {
-      "needItem": "Choisissez au moins un article",
-      "needItemAndOccasion": "Choisissez au moins un article et une occasion",
-      "needOccasion": "Choisissez une occasion"
+      "needItem": "Choisissez au moins un article"
     },
     "wearToday": "Porter aujourd'hui",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "Les tenues portées ne peuvent pas être modifiées car elles font partie de votre historique.",
       "saveAsNew": "Enregistrer comme nouvelle",
       "title": "Cette tenue a été portée"
-    }
+    },
+    "defaultName": "Tenue · {date}"
   },
   "newOutfit": "Nouvelle tenue",
   "search": "Rechercher dans le lookbook...",

@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "AI가 {count, plural, other {아이템 #개}}를 추가했어요",
-    "aiAssistError": "먼저 아이템을 하나 이상 고르고 상황을 선택하세요",
+    "aiAssistError": "먼저 아이템을 하나 이상 선택하세요",
     "aiFailed": "AI 도움 실패",
     "aiNoSuggestions": "AI가 추천할 새 아이템이 없었어요",
     "aiThinking": "AI가 생각 중이에요...",
     "letAiFinish": "AI에게 맡기기",
     "name": "이름",
     "namePlaceholder": "금요일 브런치",
-    "nameRequired": "(룩북에 필요해요)",
-    "required": "필수",
     "occasion": "상황",
-    "pickOccasion": "저장하기 전에 상황을 선택하세요.",
     "skippedItem": "{name} 아이템은 건너뛰었어요. 같은 자리에 {other} 아이템이 이미 있어요",
     "warnings": {
       "multipleBottoms": "하의가 여러 개 선택되었어요.",
       "noBottoms": "하의가 선택되지 않았어요.",
       "noFootwear": "신발이 선택되지 않았어요.",
       "noTop": "상의가 선택되지 않았어요."
-    }
+    },
+    "optional": "선택 사항"
   },
   "empty": {
     "ai": "아직 AI 추천이 없어요.",
@@ -136,7 +134,6 @@
       "notFound": "코디를 찾을 수 없어요",
       "notFoundDesc": "이 코디는 더 이상 존재하지 않아요. 다른 탭이나 기기에서 삭제되었을 수 있어요."
     },
-    "nameRequired": "저장하기 전에 룩북 항목의 이름을 입력하세요",
     "outfitUpdated": "코디가 수정되었어요",
     "saveChanges": "변경사항 저장",
     "saveError": "코디 저장 실패",
@@ -151,9 +148,7 @@
       "yourWardrobe": "내 옷장"
     },
     "validation": {
-      "needItem": "아이템을 하나 이상 선택하세요",
-      "needItemAndOccasion": "아이템을 하나 이상 고르고 상황을 선택하세요",
-      "needOccasion": "상황을 선택하세요"
+      "needItem": "아이템을 하나 이상 선택하세요"
     },
     "wearToday": "오늘 입기",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "착용한 코디는 착용 기록의 일부라서 편집할 수 없어요.",
       "saveAsNew": "새로 저장",
       "title": "이미 착용한 코디예요"
-    }
+    },
+    "defaultName": "코디 · {date}"
   },
   "newOutfit": "새 코디",
   "search": "룩북 검색...",

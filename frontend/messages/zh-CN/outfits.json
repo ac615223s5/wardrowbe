@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "已从 AI 添加 {count, plural, one {# 件单品} other {# 件单品}}",
-    "aiAssistError": "请先选择至少一件单品和一个场合",
+    "aiAssistError": "请先选择至少一件单品",
     "aiFailed": "AI 辅助失败",
     "aiNoSuggestions": "AI 没有新单品建议",
     "aiThinking": "AI 正在思考...",
     "letAiFinish": "让 AI 完成",
     "name": "名称",
     "namePlaceholder": "周五早午餐",
-    "nameRequired": "（造型册必填）",
-    "required": "必填",
     "occasion": "场合",
-    "pickOccasion": "保存前请选择一个场合。",
     "skippedItem": "已跳过 {name}：该位置已有 {other}",
     "warnings": {
       "multipleBottoms": "选择了多件下装。",
       "noBottoms": "未选择下装。",
       "noFootwear": "未选择鞋履。",
       "noTop": "未选择上装。"
-    }
+    },
+    "optional": "可选"
   },
   "empty": {
     "ai": "还没有 AI 建议。",
@@ -136,7 +134,6 @@
       "notFound": "未找到穿搭",
       "notFoundDesc": "这套穿搭已不存在。它可能已在其他标签页或设备上被删除。"
     },
-    "nameRequired": "保存前请为造型册条目命名",
     "outfitUpdated": "穿搭已更新",
     "saveChanges": "保存更改",
     "saveError": "保存穿搭失败",
@@ -151,9 +148,7 @@
       "yourWardrobe": "您的衣橱"
     },
     "validation": {
-      "needItem": "请选择至少一件单品",
-      "needItemAndOccasion": "请选择至少一件单品和一个场合",
-      "needOccasion": "请选择一个场合"
+      "needItem": "请选择至少一件单品"
     },
     "wearToday": "今天穿",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "已穿着的穿搭无法编辑，因为它们是您穿着历史的一部分。",
       "saveAsNew": "另存为新穿搭",
       "title": "这套穿搭已穿过"
-    }
+    },
+    "defaultName": "搭配 · {date}"
   },
   "newOutfit": "新建穿搭",
   "search": "搜索造型册...",

@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "AIが{count, plural, one {# 件のアイテム} other {# 件のアイテム}}を追加しました",
-    "aiAssistError": "先にアイテムを1つ以上とシーンを選んでください",
+    "aiAssistError": "先にアイテムを1つ以上選んでください",
     "aiFailed": "AIアシストに失敗しました",
     "aiNoSuggestions": "AIから新たに提案できるアイテムはありませんでした",
     "aiThinking": "AIが考え中...",
     "letAiFinish": "AIに仕上げてもらう",
     "name": "名前",
     "namePlaceholder": "金曜のブランチ",
-    "nameRequired": "（ルックブックには必須）",
-    "required": "必須",
     "occasion": "シーン",
-    "pickOccasion": "保存する前にシーンを選んでください。",
     "skippedItem": "{name}をスキップ：その位置には既に{other}があります",
     "warnings": {
       "multipleBottoms": "ボトムスが複数選択されています。",
       "noBottoms": "ボトムスが選択されていません。",
       "noFootwear": "靴が選択されていません。",
       "noTop": "トップスが選択されていません。"
-    }
+    },
+    "optional": "任意"
   },
   "empty": {
     "ai": "AIの提案はまだありません。",
@@ -136,7 +134,6 @@
       "notFound": "コーデが見つかりません",
       "notFoundDesc": "このコーデはすでに存在しません。別のタブやデバイスから削除された可能性があります。"
     },
-    "nameRequired": "保存する前にルックブックの名前を入力してください",
     "outfitUpdated": "コーデを更新しました",
     "saveChanges": "変更を保存",
     "saveError": "コーデの保存に失敗しました",
@@ -151,9 +148,7 @@
       "yourWardrobe": "あなたのワードローブ"
     },
     "validation": {
-      "needItem": "アイテムを1つ以上選んでください",
-      "needItemAndOccasion": "アイテムを1つ以上とシーンを選んでください",
-      "needOccasion": "シーンを選んでください"
+      "needItem": "アイテムを1つ以上選んでください"
     },
     "wearToday": "今日着る",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "着用済みのコーデは着用履歴の一部のため編集できません。",
       "saveAsNew": "新規として保存",
       "title": "このコーデは着用済みです"
-    }
+    },
+    "defaultName": "コーデ · {date}"
   },
   "newOutfit": "新しいコーデ",
   "search": "ルックブックを検索...",

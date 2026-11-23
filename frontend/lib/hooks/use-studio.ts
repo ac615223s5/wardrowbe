@@ -9,8 +9,10 @@ import { invalidateEveryItemWearCache } from '@/lib/hooks/cache-invalidation';
 
 export interface StudioCreatePayload {
   items: string[];
-  occasion: string;
+  occasion?: string;
   name?: string;
+  /** Used when `name` is empty; the server numbers it if already taken. */
+  default_name?: string;
   scheduled_for?: string | null;
   mark_worn?: boolean;
   source_item_id?: string | null;

@@ -70,24 +70,22 @@
   },
   "details": {
     "addedItems": "Added {count, plural, one {# item} other {# items}} from AI",
-    "aiAssistError": "Pick at least one item and an occasion first",
+    "aiAssistError": "Pick at least one item first",
     "aiFailed": "AI assist failed",
     "aiNoSuggestions": "AI had no new items to suggest",
     "aiThinking": "AI is thinking...",
     "letAiFinish": "Let AI finish this",
     "name": "Name",
     "namePlaceholder": "Friday brunch",
-    "nameRequired": "(required for lookbook)",
-    "required": "required",
     "occasion": "Occasion",
-    "pickOccasion": "Pick an occasion before saving.",
     "skippedItem": "Skipped {name}: that spot is already taken by {other}",
     "warnings": {
       "multipleBottoms": "Multiple bottoms selected.",
       "noBottoms": "No bottoms selected.",
       "noFootwear": "No footwear selected.",
       "noTop": "No top selected."
-    }
+    },
+    "optional": "optional"
   },
   "empty": {
     "ai": "No AI suggestions yet.",
@@ -136,7 +134,6 @@
       "notFound": "Outfit not found",
       "notFoundDesc": "This outfit no longer exists. It may have been deleted from another tab or device."
     },
-    "nameRequired": "Give your lookbook entry a name before saving",
     "outfitUpdated": "Outfit updated",
     "saveChanges": "Save Changes",
     "saveError": "Failed to save outfit",
@@ -151,9 +148,7 @@
       "yourWardrobe": "Your Wardrobe"
     },
     "validation": {
-      "needItem": "Pick at least one item",
-      "needItemAndOccasion": "Pick at least one item and an occasion",
-      "needOccasion": "Pick an occasion"
+      "needItem": "Pick at least one item"
     },
     "wearToday": "Wear Today",
     "worn": {
@@ -161,7 +156,8 @@
       "description": "Worn outfits can't be edited because they're part of your wear history.",
       "saveAsNew": "Save as new",
       "title": "This outfit has been worn"
-    }
+    },
+    "defaultName": "Outfit · {date}"
   },
   "newOutfit": "New Outfit",
   "search": "Search lookbook...",

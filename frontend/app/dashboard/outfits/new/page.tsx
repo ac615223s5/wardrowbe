@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { AlertCircle, AlertTriangle, ChevronLeft, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -45,6 +45,7 @@ import { computeEditLoadPhase } from '@/lib/studio/edit-load';
 export default function StudioEditorPage() {
   const t = useTranslations('outfits');
   const tc = useTranslations('common');
+  const format = useFormatter();
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get('edit') || undefined;
@@ -60,6 +61,9 @@ export default function StudioEditorPage() {
   const createMutation = useCreateStudioOutfit();
   const patchMutation = usePatchOutfit();
   const getUserToday = useUserToday();
+  const defaultName = t('new.defaultName', {
+    date: format.dateTime(new Date(), { month: 'short', day: 'numeric' }),
+  });
 
   const {
     data: editOutfit,
@@ -186,11 +190,6 @@ export default function StudioEditorPage() {
       toast.error(t('new.validation.needItem'));
       return;
     }
-    if (!state.occasion) {
-      toast.error(t('new.validation.needOccasion'));
-      return;
-    }
-
     if (isEditMode && editId) {
       try {
         await patchMutation.mutateAsync({
@@ -212,16 +211,12 @@ export default function StudioEditorPage() {
       return;
     }
 
-    if (!markWorn && !state.name.trim()) {
-      toast.error(t('new.nameRequired'));
-      return;
-    }
-
     try {
       await createMutation.mutateAsync({
         items: state.items.map((i) => i.id),
-        occasion: state.occasion,
+        occasion: state.occasion ?? undefined,
         name: state.name.trim() || undefined,
+        default_name: defaultName,
         scheduled_for: markWorn ? getUserToday() : null,
         mark_worn: markWorn,
       });
@@ -238,8 +233,7 @@ export default function StudioEditorPage() {
   };
 
   const mutationPending = isEditMode ? patchMutation.isPending : createMutation.isPending;
-  const canSave =
-    state.items.length > 0 && state.occasion !== null && !mutationPending;
+  const canSave = state.items.length > 0 && !mutationPending;
 
   const editPhase = isEditMode
     ? computeEditLoadPhase({
@@ -371,13 +365,7 @@ export default function StudioEditorPage() {
           </div>
           {!canSave && !mutationPending && (
             <p className="text-xs text-muted-foreground mt-1 text-right">
-              {state.items.length === 0 && state.occasion === null
-                ? t('new.validation.needItemAndOccasion')
-                : state.items.length === 0
-                  ? t('new.validation.needItem')
-                  : state.occasion === null
-                    ? t('new.validation.needOccasion')
-                    : ''}
+              {t('new.validation.needItem')}
             </p>
           )}
         </div>
@@ -426,6 +414,7 @@ export default function StudioEditorPage() {
                 onAiMerge={(merged) =>
                   dispatch({ type: 'REPLACE_CANVAS', items: merged })
                 }
+                defaultName={isEditMode ? undefined : defaultName}
               />
             </div>
           </div>
@@ -439,7 +428,6 @@ export default function StudioEditorPage() {
               onToggle={handleToggle}
               hideNeedsWash={true}
               emptyMessage={t('new.tabs.emptyWardrobe')}
-              heightClass="h-[280px]"
             />
           </div>
         </div>

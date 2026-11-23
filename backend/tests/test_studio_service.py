@@ -524,3 +524,36 @@ async def test_items_ordered_canonically(db_session, studio_user, wardrobe_items
     types_in_order = [oi.item.type for oi in sorted(outfit.items, key=lambda x: x.position)]
     assert types_in_order.index("t-shirt") < types_in_order.index("jeans")
     assert types_in_order.index("jeans") < types_in_order.index("sneakers")
+
+
+@pytest.mark.asyncio
+async def test_default_name_is_numbered_when_already_taken(
+    db_session, studio_user, wardrobe_items
+):
+    service = StudioService(db_session)
+    shirt = wardrobe_items[0]
+
+    async def create(name=None, default_name="Outfit · Nov 22"):
+        outfit = await service.create_from_scratch(
+            user=studio_user,
+            item_ids=[shirt.id],
+            occasion="casual",
+            name=name,
+            scheduled_for=None,
+            mark_worn=False,
+            source_item_id=None,
+            default_name=default_name,
+        )
+        return outfit.name
+
+    assert await create() == "Outfit · Nov 22"
+    assert await create() == "Outfit · Nov 22 2"
+    assert await create() == "Outfit · Nov 22 3"
+    # A typed name is kept as is, even when it repeats one.
+    assert await create(name="Outfit · Nov 22") == "Outfit · Nov 22"
+    # Look-alike names don't count as taken numbers.
+    assert await create(name="Outfit · Nov 22 brunch") == "Outfit · Nov 22 brunch"
+    assert await create() == "Outfit · Nov 22 4"
+    # LIKE wildcards in the default are matched literally.
+    assert await create(default_name="50%_off") == "50%_off"
+    assert await create(default_name="50%_on") == "50%_on"
