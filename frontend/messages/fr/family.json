@@ -32,7 +32,8 @@
     "subtitle": "Parcourez et notez les tenues des membres de votre famille",
     "title": "Fil familial",
     "unknownMember": "Ce membre",
-    "unknownMemberShort": "ce membre"
+    "unknownMemberShort": "ce membre",
+    "viewPhoto": "Voir la photo de {name}"
   },
   "invalidInviteCode": "Code d'invitation invalide. Veuillez vérifier et réessayer.",
   "inviteCode": "Code d'invitation",

@@ -32,7 +32,8 @@
     "subtitle": "家族のコーディネートを見て評価",
     "title": "ファミリーフィード",
     "unknownMember": "このメンバー",
-    "unknownMemberShort": "このメンバー"
+    "unknownMemberShort": "このメンバー",
+    "viewPhoto": "{name}さんの写真を見る"
   },
   "invalidInviteCode": "無効な招待コードです。確認してもう一度お試しください。",
   "inviteCode": "招待コード",

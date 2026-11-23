@@ -6,10 +6,10 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
-import { api } from '@/lib/api';
+import { api, API_BASE_PATH, ApiError, getAccessToken } from '@/lib/api';
 import { BulkBatchResponse, drainCursor } from '@/lib/bulk-batches';
 import { useSetTokenIfAvailable, applySessionToken } from '@/lib/hooks/use-session-token';
-import type { FamilyRating, Outfit, OutfitStatus } from '@/lib/types';
+import type { FamilyRating, Outfit, OutfitPhoto, OutfitStatus } from '@/lib/types';
 import { formatDateKey } from '@/lib/utils';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/pagination';
 import { queryKeys } from '@/lib/hooks/query-keys';
@@ -19,6 +19,7 @@ export type {
   FeedbackSummary,
   Outfit,
   OutfitItem,
+  OutfitPhoto,
   OutfitSource,
   OutfitStatus,
   WeatherData,
@@ -373,5 +374,52 @@ export function useFamilyOutfits(
     queryKey: queryKeys.familyOutfits.list(memberId, page, pageSize),
     queryFn: () => api.get<OutfitListResponse>('/outfits', { params }),
     enabled: !!memberId && status !== 'loading',
+  });
+}
+
+export function useAddOutfitPhoto() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: async ({ outfitId, file }: { outfitId: string; file: File }) => {
+      const token = session?.accessToken || getAccessToken();
+      const formData = new FormData();
+      formData.append('image', file);
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const response = await fetch(`${API_BASE_PATH}/outfits/${outfitId}/photos`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+        headers,
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const detail = data.detail;
+        const message = typeof detail === 'string' ? detail : detail?.message;
+        throw new ApiError(message || 'Failed to upload photo', response.status, data);
+      }
+      return response.json() as Promise<OutfitPhoto>;
+    },
+    onSuccess: (_, { outfitId }) => {
+      invalidateOutfitCaches(queryClient, outfitId);
+    },
+  });
+}
+
+export function useDeleteOutfitPhoto() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: ({ outfitId, photoId }: { outfitId: string; photoId: string }) => {
+      applySessionToken(session);
+      return api.delete<void>(`/outfits/${outfitId}/photos/${photoId}`);
+    },
+    onSuccess: (_, { outfitId }) => {
+      invalidateOutfitCaches(queryClient, outfitId);
+    },
   });
 }

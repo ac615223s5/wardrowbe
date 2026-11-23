@@ -32,7 +32,8 @@
     "subtitle": "Sfoglia e valuta gli outfit dei membri della tua famiglia",
     "title": "Feed Famiglia",
     "unknownMember": "Questo membro",
-    "unknownMemberShort": "questo membro"
+    "unknownMemberShort": "questo membro",
+    "viewPhoto": "Vedi la foto di {name}"
   },
   "invalidInviteCode": "Codice invito non valido. Verifica e riprova.",
   "inviteCode": "Codice invito",

@@ -32,7 +32,8 @@
     "subtitle": "Durchstöbere und bewerte die Outfits deiner Familienmitglieder",
     "title": "Familien-Feed",
     "unknownMember": "Dieses Mitglied",
-    "unknownMemberShort": "diesem Mitglied"
+    "unknownMemberShort": "diesem Mitglied",
+    "viewPhoto": "Foto von {name} ansehen"
   },
   "invalidInviteCode": "Ungültiger Einladungscode. Bitte überprüfe ihn und versuche es erneut.",
   "inviteCode": "Einladungscode",

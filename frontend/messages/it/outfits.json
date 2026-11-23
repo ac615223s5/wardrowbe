@@ -166,5 +166,15 @@
   "totalCount": "{count} totali",
   "viewCalendar": "Calendario",
   "viewList": "Elenco",
-  "viewToggle": "Cambia vista"
+  "viewToggle": "Cambia vista",
+  "photos": {
+    "title": "Foto ({count})",
+    "empty": "Aggiungi foto di te con questo outfit.",
+    "view": "Vedi foto",
+    "cover": "Copertina",
+    "delete": "Elimina foto",
+    "add": "Aggiungi foto",
+    "uploadFailed": "Caricamento della foto non riuscito",
+    "deleteFailed": "Eliminazione della foto non riuscita"
+  }
 }

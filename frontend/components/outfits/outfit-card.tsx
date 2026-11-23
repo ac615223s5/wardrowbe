@@ -104,6 +104,7 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
   const occasionLabel = useOccasionLabel();
   const getTitle = useOutfitTitle();
   const badge = getSourceBadge(outfit, t);
+  const cover = outfit.photos?.[0];
   const visibleItems = outfit.items.slice(0, 4);
   const overflow = outfit.items.length - visibleItems.length;
 
@@ -138,38 +139,49 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
               />
             </div>
           )}
-          <div className="absolute inset-0 grid grid-cols-4 gap-0.5 p-2">
-            {visibleItems.map((item, idx) => (
-              <div
-                key={`${item.id}-${idx}`}
-                className="relative rounded overflow-hidden bg-background"
-              >
-                {item.thumbnail_url || item.image_url ? (
-                  <Image
-                    src={(item.thumbnail_url || item.image_url)!}
-                    alt={item.name || typeLabel(item.type)}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 25vw, 15vw"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-[10px] text-muted-foreground">
-                      {typeLabel(item.type)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))}
-            {overflow > 0 && (
-              <div className="relative rounded overflow-hidden bg-background flex items-center justify-center">
-                <span className="text-sm font-medium text-muted-foreground">
-                  +{overflow}
-                </span>
-              </div>
-            )}
-          </div>
+          {cover ? (
+            <Image
+              src={cover.medium_url || cover.thumbnail_url || cover.image_url}
+              alt={getTitle(outfit)}
+              fill
+              className="object-cover"
+              sizes="(max-width: 640px) 50vw, 25vw"
+              loading="lazy"
+            />
+          ) : (
+            <div className="absolute inset-0 grid grid-cols-4 gap-0.5 p-2">
+              {visibleItems.map((item, idx) => (
+                <div
+                  key={`${item.id}-${idx}`}
+                  className="relative rounded overflow-hidden bg-background"
+                >
+                  {item.thumbnail_url || item.image_url ? (
+                    <Image
+                      src={(item.thumbnail_url || item.image_url)!}
+                      alt={item.name || typeLabel(item.type)}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 25vw, 15vw"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="text-[10px] text-muted-foreground">
+                        {typeLabel(item.type)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {overflow > 0 && (
+                <div className="relative rounded overflow-hidden bg-background flex items-center justify-center">
+                  <span className="text-sm font-medium text-muted-foreground">
+                    +{overflow}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
           {badge && (
             <div
               className={cn(

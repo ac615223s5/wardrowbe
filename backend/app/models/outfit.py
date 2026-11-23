@@ -126,6 +126,14 @@ class Outfit(Base):
     family_ratings: Mapped[list["FamilyOutfitRating"]] = relationship(
         "FamilyOutfitRating", back_populates="outfit", cascade="all, delete-orphan"
     )
+    # selectin so every outfit query has its photos without listing them in each loader.
+    photos: Mapped[list["OutfitPhoto"]] = relationship(
+        "OutfitPhoto",
+        back_populates="outfit",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by="OutfitPhoto.position",
+    )
     source_item: Mapped[Optional["ClothingItem"]] = relationship(
         "ClothingItem", foreign_keys=[source_item_id]
     )
@@ -141,6 +149,26 @@ class Outfit(Base):
         remote_side="Outfit.id",
         post_update=True,
     )
+
+
+class OutfitPhoto(Base):
+    """A photo of the outfit being worn, uploaded by its owner."""
+
+    __tablename__ = "outfit_photos"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    outfit_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("outfits.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+
+    image_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    thumbnail_path: Mapped[str | None] = mapped_column(String(500))
+    medium_path: Mapped[str | None] = mapped_column(String(500))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    outfit: Mapped["Outfit"] = relationship("Outfit", back_populates="photos")
 
 
 class OutfitItem(Base):

@@ -277,6 +277,16 @@ export interface FamilyRating {
   created_at: string;
 }
 
+export interface OutfitPhoto {
+  id: string;
+  outfit_id: string;
+  position: number;
+  created_at: string;
+  image_url: string;
+  thumbnail_url: string | null;
+  medium_url: string | null;
+}
+
 export interface OutfitItem {
   id: string;
   type: string;
@@ -362,6 +372,8 @@ export interface Outfit {
   highlights: string[] | null;
   weather: WeatherData | null;
   items: OutfitItem[];
+  /** Photos of the outfit being worn, in order; the first is the card cover. */
+  photos?: OutfitPhoto[];
   feedback: FeedbackSummary | null;
   family_ratings: FamilyRating[] | null;
   family_rating_average: number | null;

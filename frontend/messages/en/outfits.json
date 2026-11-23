@@ -166,5 +166,15 @@
   "totalCount": "{count} total",
   "viewCalendar": "Calendar",
   "viewList": "List",
-  "viewToggle": "View toggle"
+  "viewToggle": "View toggle",
+  "photos": {
+    "title": "Photos ({count})",
+    "empty": "Add photos of yourself wearing this outfit.",
+    "view": "View photo",
+    "cover": "Cover",
+    "delete": "Delete photo",
+    "add": "Add photo",
+    "uploadFailed": "Failed to upload photo",
+    "deleteFailed": "Failed to delete photo"
+  }
 }

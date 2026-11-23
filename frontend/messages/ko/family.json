@@ -32,7 +32,8 @@
     "subtitle": "가족 구성원의 코디를 보고 평가하세요",
     "title": "가족 피드",
     "unknownMember": "이 구성원",
-    "unknownMemberShort": "이 구성원"
+    "unknownMemberShort": "이 구성원",
+    "viewPhoto": "{name}님의 사진 보기"
   },
   "invalidInviteCode": "잘못된 초대 코드예요. 확인 후 다시 시도해 주세요.",
   "inviteCode": "초대 코드",

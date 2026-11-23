@@ -166,5 +166,15 @@
   "totalCount": "{count} au total",
   "viewCalendar": "Calendrier",
   "viewList": "Liste",
-  "viewToggle": "Changer de vue"
+  "viewToggle": "Changer de vue",
+  "photos": {
+    "title": "Photos ({count})",
+    "empty": "Ajoutez des photos de vous portant cette tenue.",
+    "view": "Voir la photo",
+    "cover": "Couverture",
+    "delete": "Supprimer la photo",
+    "add": "Ajouter une photo",
+    "uploadFailed": "Échec de l'envoi de la photo",
+    "deleteFailed": "Échec de la suppression de la photo"
+  }
 }

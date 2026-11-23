@@ -166,5 +166,15 @@
   "totalCount": "共 {count} 個",
   "viewCalendar": "日曆",
   "viewList": "列表",
-  "viewToggle": "切換檢視"
+  "viewToggle": "切換檢視",
+  "photos": {
+    "title": "照片（{count}）",
+    "empty": "新增你穿著這套搭配的照片。",
+    "view": "檢視照片",
+    "cover": "封面",
+    "delete": "刪除照片",
+    "add": "新增照片",
+    "uploadFailed": "照片上傳失敗",
+    "deleteFailed": "照片刪除失敗"
+  }
 }

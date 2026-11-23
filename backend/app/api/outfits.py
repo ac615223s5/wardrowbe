@@ -3,9 +3,10 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, computed_field, field_validator
-from sqlalchemy import and_, select
+from sqlalchemy import and_, func, select
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -17,6 +18,7 @@ from app.models.outfit import (
     FamilyOutfitRating,
     Outfit,
     OutfitItem,
+    OutfitPhoto,
     OutfitSource,
     OutfitStatus,
     TimeOfDay,
@@ -31,6 +33,7 @@ from app.schemas.outfit import (
 )
 from app.services.ai_service import AIDisabledError
 from app.services.external_outfit_service import ExternalOutfitService
+from app.services.image_service import ImageService
 from app.services.item_service import ItemService
 from app.services.learning_service import LearningService
 from app.services.outfit_service import OutfitListFilters, OutfitService, parse_enum_csv
@@ -50,8 +53,9 @@ from app.services.weather_service import WeatherData
 from app.utils.auth import get_current_user
 from app.utils.rate_limit import rate_limit_by_user
 from app.utils.scales import RATING_MAX, RATING_MIN
-from app.utils.signed_urls import sign_optional
+from app.utils.signed_urls import sign_image_url, sign_optional
 from app.utils.timezone import get_user_today
+from app.utils.uploads import UploadTooLargeError, read_upload_within_limit
 
 logger = logging.getLogger(__name__)
 
@@ -157,6 +161,33 @@ class FamilyRatingResponse(BaseModel):
     created_at: datetime
 
 
+class OutfitPhotoResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    outfit_id: UUID
+    position: int
+    created_at: datetime
+    image_path: str = Field(exclude=True)
+    thumbnail_path: str | None = Field(default=None, exclude=True)
+    medium_path: str | None = Field(default=None, exclude=True)
+
+    @computed_field
+    @property
+    def image_url(self) -> str:
+        return sign_image_url(self.image_path)
+
+    @computed_field
+    @property
+    def thumbnail_url(self) -> str | None:
+        return sign_optional(self.thumbnail_path)
+
+    @computed_field
+    @property
+    def medium_url(self) -> str | None:
+        return sign_optional(self.medium_path)
+
+
 class OutfitResponse(BaseModel):
     id: UUID
     occasion: str
@@ -175,6 +206,8 @@ class OutfitResponse(BaseModel):
     highlights: list[str] | None = None
     weather: dict | None = None
     items: list[OutfitItemResponse]
+    # Ordered by position; the first one is the outfit's cover.
+    photos: list[OutfitPhotoResponse] = []
     feedback: FeedbackSummary | None = None
     family_ratings: list[FamilyRatingResponse] | None = None
     family_rating_average: float | None = None
@@ -423,6 +456,7 @@ def outfit_to_response(
         highlights=highlights,
         weather=outfit.weather_data,
         items=items,
+        photos=_loaded_photos(outfit),
         feedback=feedback_summary,
         family_ratings=family_ratings_list,
         family_rating_average=family_rating_average,
@@ -430,6 +464,14 @@ def outfit_to_response(
         is_starter_suggestion=is_starter_suggestion,
         created_at=outfit.created_at,
     )
+
+
+def _loaded_photos(outfit: Outfit) -> list[OutfitPhotoResponse]:
+    # Photos load with every outfit query (lazy="selectin"); an instance that was expired or
+    # refreshed without them would otherwise trigger a lazy load, which async sessions forbid.
+    if "photos" in sa_inspect(outfit).unloaded:
+        return []
+    return [OutfitPhotoResponse.model_validate(p) for p in outfit.photos]
 
 
 @router.post("/suggest", response_model=OutfitResponse)
@@ -703,6 +745,7 @@ async def bulk_delete_outfits(
                 detail=f"Maximum {limit} outfits per bulk action",
             )
 
+    photo_paths: list[dict[str, str | None]] = []
     for outfit_id in outfit_ids:
         try:
             result = await db.execute(
@@ -716,7 +759,9 @@ async def bulk_delete_outfits(
                 failed += 1
                 continue
 
+            files = [_photo_files(p) for p in outfit.photos]
             await db.delete(outfit)
+            photo_paths.extend(files)
             deleted += 1
         except Exception as e:
             logger.error(f"Failed to delete outfit {outfit_id}: {e}")
@@ -724,6 +769,8 @@ async def bulk_delete_outfits(
             failed += 1
 
     await db.commit()
+    # Files go only after the rows are gone, so a failed commit can't strand rows without files.
+    _delete_photo_files(photo_paths)
 
     return BulkDeleteOutfitsResponse(
         deleted=deleted,
@@ -867,8 +914,138 @@ async def delete_outfit(
             detail={"message": "Outfit not found", "error_code": "OUTFIT_NOT_FOUND"},
         )
 
+    photo_paths = [_photo_files(p) for p in outfit.photos]
     await db.delete(outfit)
     await db.commit()
+    _delete_photo_files(photo_paths)
+
+
+def _photo_files(photo: OutfitPhoto) -> dict[str, str | None]:
+    return {
+        "image_path": photo.image_path,
+        "medium_path": photo.medium_path,
+        "thumbnail_path": photo.thumbnail_path,
+    }
+
+
+def _delete_photo_files(paths: list[dict[str, str | None]]) -> None:
+    if not paths:
+        return
+    image_service = ImageService()
+    for p in paths:
+        try:
+            image_service.delete_images(p)
+        except OSError as e:
+            logger.warning("failed to delete outfit photo files %s: %s", p, e)
+
+
+async def _get_owned_outfit(db: AsyncSession, outfit_id: UUID, user_id: UUID) -> Outfit:
+    result = await db.execute(
+        select(Outfit).where(and_(Outfit.id == outfit_id, Outfit.user_id == user_id))
+    )
+    outfit = result.scalar_one_or_none()
+    if not outfit:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"message": "Outfit not found", "error_code": "OUTFIT_NOT_FOUND"},
+        )
+    return outfit
+
+
+@router.post(
+    "/{outfit_id}/photos",
+    response_model=OutfitPhotoResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_outfit_photo(
+    outfit_id: UUID,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+    image: UploadFile = File(...),
+) -> OutfitPhotoResponse:
+    settings = get_settings()
+    outfit = await _get_owned_outfit(db, outfit_id, current_user.id)
+
+    count_result = await db.execute(
+        select(func.count()).where(OutfitPhoto.outfit_id == outfit.id)
+    )
+    current_count = count_result.scalar() or 0
+    if current_count >= settings.max_outfit_photos:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "message": f"Maximum of {settings.max_outfit_photos} photos per outfit",
+                "error_code": "OUTFIT_PHOTO_LIMIT",
+            },
+        )
+
+    try:
+        content = await read_upload_within_limit(image, settings.max_upload_size_mb)
+    except UploadTooLargeError as e:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail=str(e)
+        ) from None
+
+    image_service = ImageService()
+    if not image_service.validate_image(content, image.content_type or "application/octet-stream"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid image file. Supported formats: JPEG, PNG, WebP, HEIC",
+        )
+
+    try:
+        paths = await image_service.process_and_store(
+            user_id=current_user.id,
+            image_data=content,
+            original_filename=image.filename or "upload.jpg",
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from None
+
+    max_position = await db.execute(
+        select(func.max(OutfitPhoto.position)).where(OutfitPhoto.outfit_id == outfit.id)
+    )
+    current_max = max_position.scalar()
+    photo = OutfitPhoto(
+        outfit_id=outfit.id,
+        image_path=paths["image_path"],
+        thumbnail_path=paths.get("thumbnail_path"),
+        medium_path=paths.get("medium_path"),
+        position=0 if current_max is None else current_max + 1,
+    )
+    db.add(photo)
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        image_service.delete_images(paths)
+        raise
+    await db.refresh(photo)
+    return OutfitPhotoResponse.model_validate(photo)
+
+
+@router.delete("/{outfit_id}/photos/{photo_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_outfit_photo(
+    outfit_id: UUID,
+    photo_id: UUID,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> None:
+    outfit = await _get_owned_outfit(db, outfit_id, current_user.id)
+    result = await db.execute(
+        select(OutfitPhoto).where(OutfitPhoto.id == photo_id, OutfitPhoto.outfit_id == outfit.id)
+    )
+    photo = result.scalar_one_or_none()
+    if not photo:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"message": "Photo not found", "error_code": "OUTFIT_PHOTO_NOT_FOUND"},
+        )
+
+    files = _photo_files(photo)
+    await db.delete(photo)
+    await db.commit()
+    _delete_photo_files([files])
 
 
 @router.post("/{outfit_id}/feedback", response_model=FeedbackResponse)

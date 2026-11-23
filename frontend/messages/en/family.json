@@ -32,7 +32,8 @@
     "subtitle": "Browse and rate your family members' outfits",
     "title": "Family Feed",
     "unknownMember": "This member",
-    "unknownMemberShort": "their"
+    "unknownMemberShort": "their",
+    "viewPhoto": "View {name}'s photo"
   },
   "invalidInviteCode": "Invalid invite code. Please check and try again.",
   "inviteCode": "Invite Code",

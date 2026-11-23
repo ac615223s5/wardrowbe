@@ -32,7 +32,8 @@
     "subtitle": "浏览和评价家人的穿搭",
     "title": "家庭动态",
     "unknownMember": "这位成员",
-    "unknownMemberShort": "TA"
+    "unknownMemberShort": "TA",
+    "viewPhoto": "查看{name}的照片"
   },
   "invalidInviteCode": "邀请码无效，请检查后重试。",
   "inviteCode": "邀请码",

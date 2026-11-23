@@ -166,5 +166,15 @@
   "totalCount": "共{count}组",
   "viewCalendar": "日历",
   "viewList": "列表",
-  "viewToggle": "切换视图"
+  "viewToggle": "切换视图",
+  "photos": {
+    "title": "照片（{count}）",
+    "empty": "添加你穿着这套搭配的照片。",
+    "view": "查看照片",
+    "cover": "封面",
+    "delete": "删除照片",
+    "add": "添加照片",
+    "uploadFailed": "照片上传失败",
+    "deleteFailed": "照片删除失败"
+  }
 }

@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentFamilyMember, useFamily } from '@/lib/hooks/use-family';
 import { useFamilyOutfits, type Outfit } from '@/lib/hooks/use-outfits';
+import { useLightbox } from '@/lib/lightbox-context';
 import { useOccasionLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 import { SourceBadge } from '@/components/shared/source-badge';
 import { FamilyRatingForm, FamilyRatingsDisplay } from '@/components/family-ratings';
@@ -53,6 +54,7 @@ function FeedOutfitCard({
   const locale = useLocale();
   const [showRatingForm, setShowRatingForm] = useState(false);
   const myRating = outfit.family_ratings?.find((r) => r.user_id === currentMemberId);
+  const lightbox = useLightbox();
 
   return (
     <Card className="overflow-hidden">
@@ -75,6 +77,36 @@ function FeedOutfitCard({
               : t('feed.lookbook')}
           </span>
         </div>
+
+        {outfit.photos && outfit.photos.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto">
+            {outfit.photos.map((photo) => (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() =>
+                  lightbox.open(
+                    outfit.photos!.map((p) => ({
+                      uri: p.image_url,
+                      placeholderUri: p.thumbnail_url ?? undefined,
+                    })),
+                    outfit.photos!.indexOf(photo)
+                  )
+                }
+                className="relative h-48 aspect-[3/4] flex-shrink-0 rounded-lg overflow-hidden border bg-muted"
+                aria-label={t('feed.viewPhoto', { name: memberName })}
+              >
+                <Image
+                  src={photo.medium_url || photo.thumbnail_url || photo.image_url}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="144px"
+                />
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Item thumbnails - clickable */}
         <button

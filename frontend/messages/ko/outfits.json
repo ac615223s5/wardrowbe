@@ -166,5 +166,15 @@
   "totalCount": "총 {count}개",
   "viewCalendar": "캘린더",
   "viewList": "목록",
-  "viewToggle": "보기 전환"
+  "viewToggle": "보기 전환",
+  "photos": {
+    "title": "사진 ({count})",
+    "empty": "이 코디를 입은 사진을 추가하세요.",
+    "view": "사진 보기",
+    "cover": "커버",
+    "delete": "사진 삭제",
+    "add": "사진 추가",
+    "uploadFailed": "사진을 업로드하지 못했습니다",
+    "deleteFailed": "사진을 삭제하지 못했습니다"
+  }
 }
