@@ -31,8 +31,9 @@
     "typeLabel": "これはどんなタイプの服ですか？",
     "typePlaceholder": "タイプを選択...",
     "uploadError": "アイテムのアップロードに失敗しました。もう一度お試しください。",
-    "uploadPrompt": "クリックしてアップロードまたは撮影",
-    "uploadSuccess": "ワードローブにアイテムを追加しました！"
+    "uploadPrompt": "クリックまたはドロップ、または撮影",
+    "uploadSuccess": "ワードローブにアイテムを追加しました！",
+    "notAnImage": "画像ファイルのみ追加できます"
   },
   "location": {
     "cityLabel": "市区町村名",

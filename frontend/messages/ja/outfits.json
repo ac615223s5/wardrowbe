@@ -169,12 +169,14 @@
   "viewToggle": "表示切替",
   "photos": {
     "title": "写真 ({count})",
-    "empty": "このコーデを着た写真を追加しましょう。",
+    "empty": "このコーデを着た写真を追加するか、ここにドロップしてください。",
     "view": "写真を見る",
     "cover": "カバー",
     "delete": "写真を削除",
     "add": "写真を追加",
     "uploadFailed": "写真のアップロードに失敗しました",
-    "deleteFailed": "写真の削除に失敗しました"
+    "deleteFailed": "写真の削除に失敗しました",
+    "dropHere": "ドロップして写真を追加",
+    "notAnImage": "画像ファイルのみ追加できます"
   }
 }

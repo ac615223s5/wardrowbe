@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useDropzone } from 'react-dropzone';
 import { Camera, Loader2, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -8,9 +9,10 @@ import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { getErrorMessage } from '@/lib/api';
 import { useAddOutfitPhoto, useDeleteOutfitPhoto } from '@/lib/hooks/use-outfits';
-import { ACCEPTED_IMAGE_INPUT } from '@/lib/image-types';
+import { ACCEPTED_IMAGE_TYPES } from '@/lib/image-types';
 import { useLightbox } from '@/lib/lightbox-context';
 import type { Outfit } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 // Mirrors MAX_OUTFIT_PHOTOS in backend/app/config.py; the server enforces the real limit.
 const MAX_OUTFIT_PHOTOS = 10;
@@ -40,8 +42,31 @@ export function OutfitPhotos({ outfit }: { outfit: Outfit }) {
     }
   };
 
+  const full = photos.length >= MAX_OUTFIT_PHOTOS;
+  // The whole card is the drop target; clicking only opens the picker from the add tile.
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    accept: ACCEPTED_IMAGE_TYPES,
+    multiple: true,
+    noClick: true,
+    noKeyboard: true,
+    disabled: full || addPhoto.isPending,
+    onDrop: (accepted) => void handleFiles(accepted),
+    onDropRejected: () => toast.error(t('notAnImage')),
+  });
+
   return (
-    <Card>
+    <Card
+      {...getRootProps()}
+      className={cn('relative transition-colors', isDragActive && 'ring-2 ring-primary bg-primary/5')}
+    >
+      <input {...getInputProps()} />
+      {isDragActive && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg">
+          <span className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow">
+            {t('dropHere')}
+          </span>
+        </div>
+      )}
       <CardContent className="p-4">
         <h2 className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wide">
           {t('title', { count: photos.length })}
@@ -88,8 +113,13 @@ export function OutfitPhotos({ outfit }: { outfit: Outfit }) {
               </button>
             </div>
           ))}
-          {photos.length < MAX_OUTFIT_PHOTOS && (
-            <label className="aspect-[3/4] rounded-lg border-2 border-dashed border-muted-foreground/30 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-primary/50 text-muted-foreground">
+          {!full && (
+            <button
+              type="button"
+              onClick={open}
+              disabled={addPhoto.isPending}
+              className="aspect-[3/4] rounded-lg border-2 border-dashed border-muted-foreground/30 flex flex-col items-center justify-center gap-1 hover:border-primary/50 text-muted-foreground"
+            >
               {addPhoto.isPending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
@@ -98,19 +128,7 @@ export function OutfitPhotos({ outfit }: { outfit: Outfit }) {
                   <span className="text-xs">{t('add')}</span>
                 </>
               )}
-              <input
-                type="file"
-                accept={ACCEPTED_IMAGE_INPUT}
-                multiple
-                className="hidden"
-                disabled={addPhoto.isPending}
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  e.target.value = '';
-                  void handleFiles(files);
-                }}
-              />
-            </label>
+            </button>
           )}
         </div>
       </CardContent>

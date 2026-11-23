@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useDropzone } from 'react-dropzone';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -42,7 +43,7 @@ import { StyleProfile } from '@/lib/types';
 import { useClothingColors, useClothingTypes } from '@/lib/hooks/use-translated-constants';
 import { useTranslations } from 'next-intl';
 import { queryKeys } from '@/lib/hooks/query-keys';
-import { ACCEPTED_IMAGE_INPUT } from '@/lib/image-types';
+import { ACCEPTED_IMAGE_INPUT, ACCEPTED_IMAGE_TYPES } from '@/lib/image-types';
 
 function StepIndicator({ currentStep }: { currentStep: number }) {
   const t = useTranslations('onboarding');
@@ -618,8 +619,7 @@ function UploadStep({ onNext, onSkip }: { onNext: () => void; onSkip: () => void
     };
   }, [preview]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0];
+  const selectFile = (selected: File | undefined) => {
     if (selected) {
       // Revoke previous preview URL if exists
       if (preview) {
@@ -629,6 +629,20 @@ function UploadStep({ onNext, onSkip }: { onNext: () => void; onSkip: () => void
       setPreview(URL.createObjectURL(selected));
     }
   };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    selectFile(e.target.files?.[0]);
+  };
+
+  // The label's own input handles clicks (and the phone camera); the dropzone only adds drops.
+  const photoDrop = useDropzone({
+    accept: ACCEPTED_IMAGE_TYPES,
+    multiple: false,
+    noClick: true,
+    noKeyboard: true,
+    onDrop: (files) => selectFile(files[0]),
+    onDropRejected: () => toast.error(t('firstItem.notAnImage')),
+  });
 
   const clearFile = () => {
     if (preview) {
@@ -684,7 +698,11 @@ function UploadStep({ onNext, onSkip }: { onNext: () => void; onSkip: () => void
               </Button>
             </div>
           ) : (
-            <label className="flex flex-col items-center justify-center w-full aspect-square border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
+            <label
+              {...photoDrop.getRootProps({
+                className: `flex flex-col items-center justify-center w-full aspect-square border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors${photoDrop.isDragActive ? ' border-primary bg-primary/5' : ''}`,
+              })}
+            >
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
                 <Camera className="w-12 h-12 text-muted-foreground mb-4" />
                 <p className="mb-2 text-sm font-medium">{t('firstItem.uploadPrompt')}</p>

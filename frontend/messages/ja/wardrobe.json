@@ -257,7 +257,10 @@
       "wornCount": "{count, plural, one {# 回着用} other {# 回着用}}",
       "outfitsWithItem": "{count}件のコーデに使用"
     },
-    "washInterval": "洗濯間隔"
+    "washInterval": "洗濯間隔",
+    "dropToAddImages": "ドロップして画像を追加",
+    "imageUploadFailed": "画像のアップロードに失敗しました",
+    "notAnImage": "画像ファイルのみ追加できます"
   },
   "lightbox": {
     "openInWardrobe": "ワードローブで開く"

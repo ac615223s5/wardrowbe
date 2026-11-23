@@ -169,12 +169,14 @@
   "viewToggle": "Cambia vista",
   "photos": {
     "title": "Foto ({count})",
-    "empty": "Aggiungi foto di te con questo outfit.",
+    "empty": "Aggiungi o trascina qui foto di te con questo outfit.",
     "view": "Vedi foto",
     "cover": "Copertina",
     "delete": "Elimina foto",
     "add": "Aggiungi foto",
     "uploadFailed": "Caricamento della foto non riuscito",
-    "deleteFailed": "Eliminazione della foto non riuscita"
+    "deleteFailed": "Eliminazione della foto non riuscita",
+    "dropHere": "Trascina qui le foto per aggiungerle",
+    "notAnImage": "Si possono aggiungere solo file immagine"
   }
 }

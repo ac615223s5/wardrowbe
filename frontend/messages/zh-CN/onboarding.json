@@ -31,8 +31,9 @@
     "typeLabel": "这是什么类型的衣物？",
     "typePlaceholder": "选择类型...",
     "uploadError": "上传失败，请重试。",
-    "uploadPrompt": "点击上传或拍照",
-    "uploadSuccess": "单品已添加到您的衣橱！"
+    "uploadPrompt": "点击或拖放照片，或拍一张",
+    "uploadSuccess": "单品已添加到您的衣橱！",
+    "notAnImage": "只能添加图片文件"
   },
   "location": {
     "cityLabel": "城市/地区名称",

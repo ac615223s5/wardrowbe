@@ -257,7 +257,10 @@
       "wornCount": "{count, plural, one {已穿著 # 次} other {已穿著 # 次}}",
       "outfitsWithItem": "用於 {count} 套搭配"
     },
-    "washInterval": "洗滌間隔"
+    "washInterval": "洗滌間隔",
+    "dropToAddImages": "拖放以新增圖片",
+    "imageUploadFailed": "圖片上傳失敗",
+    "notAnImage": "只能新增圖片檔案"
   },
   "lightbox": {
     "openInWardrobe": "在衣櫥中開啟"

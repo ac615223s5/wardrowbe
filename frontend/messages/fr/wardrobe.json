@@ -257,7 +257,10 @@
       "wornCount": "{count, plural, one {Porté # fois} other {Porté # fois}}",
       "outfitsWithItem": "Dans {count, plural, one {# tenue} other {# tenues}}"
     },
-    "washInterval": "Intervalle de lavage"
+    "washInterval": "Intervalle de lavage",
+    "dropToAddImages": "Déposez pour ajouter des images",
+    "imageUploadFailed": "Échec de l'envoi de l'image",
+    "notAnImage": "Seuls les fichiers image peuvent être ajoutés"
   },
   "lightbox": {
     "openInWardrobe": "Ouvrir dans la garde-robe"

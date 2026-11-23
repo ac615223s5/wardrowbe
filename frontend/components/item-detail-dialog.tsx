@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { useDropzone } from 'react-dropzone';
 import { useRouter } from 'next/navigation';
 import {
   Heart,
@@ -63,7 +64,7 @@ import { Progress } from '@/components/ui/progress';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { toast } from 'sonner';
 import { SplitPhotoDialog } from '@/components/split-photo-dialog';
-import { ApiError } from '@/lib/api';
+import { ApiError, getErrorMessage } from '@/lib/api';
 import { useUpdateItem, useDeleteItem, useReanalyzeItem, useRotateImage, useRemoveBackground, useRestoreOriginal, useReplaceItemImage, useLogWear, useLogWash, useWashHistory, useItemWearStats, useItemWearHistory, useAddItemImage, useDeleteItemImage, useSetPrimaryImage } from '@/lib/hooks/use-items';
 import { CLOTHING_SUBTYPES, Item } from '@/lib/types';
 import {
@@ -81,7 +82,7 @@ import {
   useTypeLabel,
 } from '@/lib/hooks/use-translated-constants';
 import { ColorEyedropper } from '@/components/color-eyedropper';
-import { ACCEPTED_IMAGE_INPUT } from '@/lib/image-types';
+import { ACCEPTED_IMAGE_INPUT, ACCEPTED_IMAGE_TYPES } from '@/lib/image-types';
 import { ItemOutfits } from '@/components/item-outfits';
 import { GeneratePairingsDialog } from '@/components/generate-pairings-dialog';
 import { ItemTagsEditor } from '@/components/item-tags-editor';
@@ -210,6 +211,28 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
   const addImage = useAddItemImage();
   const deleteImage = useDeleteItemImage();
   const setPrimary = useSetPrimaryImage();
+
+  // Dropping photos on the gallery adds them as extra images, in view or edit mode.
+  const extraImageRoom = MAX_ADDITIONAL_IMAGES - (item?.additional_images?.length ?? 0);
+  const galleryDrop = useDropzone({
+    accept: ACCEPTED_IMAGE_TYPES,
+    multiple: true,
+    noClick: true,
+    noKeyboard: true,
+    disabled: !item || extraImageRoom <= 0 || addImage.isPending,
+    onDrop: async (files) => {
+      if (!item) return;
+      for (const file of files.slice(0, Math.max(extraImageRoom, 0))) {
+        try {
+          await addImage.mutateAsync({ itemId: item.id, file });
+        } catch (error) {
+          toast.error(getErrorMessage(error, t('imageUploadFailed')));
+          return;
+        }
+      }
+    },
+    onDropRejected: () => toast.error(t('notAnImage')),
+  });
 
   useEffect(() => {
     if (item) {
@@ -594,8 +617,18 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
           <div className="flex-1 overflow-y-auto overscroll-contain p-6 pt-4">
             <div className="grid gap-6 sm:grid-cols-2 [&>*]:min-w-0">
             {/* Image Gallery */}
-            <div className="space-y-2">
-              <div className="relative aspect-square bg-muted rounded-lg overflow-hidden">
+            <div {...galleryDrop.getRootProps({ className: 'space-y-2 relative' })}>
+              <input {...galleryDrop.getInputProps()} />
+              <div
+                className={`relative aspect-square bg-muted rounded-lg overflow-hidden ${galleryDrop.isDragActive ? 'ring-2 ring-primary' : ''}`}
+              >
+                {galleryDrop.isDragActive && (
+                  <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-primary/20">
+                    <span className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow">
+                      {t('dropToAddImages')}
+                    </span>
+                  </div>
+                )}
                 {(() => {
                   const allImages = [
                     { url: `${imageUrl}&v=${imageKey}`, id: 'primary' },
@@ -609,7 +642,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                         src={currentImage.url}
                         alt={item.name || typeLabel(item.type)}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         sizes="(max-width: 640px) 100vw, 50vw"
                       />
                       {allImages.length > 1 && (

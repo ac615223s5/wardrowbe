@@ -169,12 +169,14 @@
   "viewToggle": "Ansicht wechseln",
   "photos": {
     "title": "Fotos ({count})",
-    "empty": "Füge Fotos hinzu, auf denen du dieses Outfit trägst.",
+    "empty": "Füge Fotos hinzu oder lege sie hier ab, auf denen du dieses Outfit trägst.",
     "view": "Foto ansehen",
     "cover": "Titelbild",
     "delete": "Foto löschen",
     "add": "Foto hinzufügen",
     "uploadFailed": "Foto konnte nicht hochgeladen werden",
-    "deleteFailed": "Foto konnte nicht gelöscht werden"
+    "deleteFailed": "Foto konnte nicht gelöscht werden",
+    "dropHere": "Fotos zum Hinzufügen ablegen",
+    "notAnImage": "Nur Bilddateien können hinzugefügt werden"
   }
 }

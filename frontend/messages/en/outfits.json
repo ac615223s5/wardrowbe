@@ -169,12 +169,14 @@
   "viewToggle": "View toggle",
   "photos": {
     "title": "Photos ({count})",
-    "empty": "Add photos of yourself wearing this outfit.",
+    "empty": "Add or drop photos of yourself wearing this outfit.",
     "view": "View photo",
     "cover": "Cover",
     "delete": "Delete photo",
     "add": "Add photo",
     "uploadFailed": "Failed to upload photo",
-    "deleteFailed": "Failed to delete photo"
+    "deleteFailed": "Failed to delete photo",
+    "dropHere": "Drop photos to add them",
+    "notAnImage": "Only image files can be added"
   }
 }

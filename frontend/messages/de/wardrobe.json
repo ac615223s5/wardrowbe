@@ -257,7 +257,10 @@
       "wornCount": "{count, plural, one {# Mal getragen} other {# Mal getragen}}",
       "outfitsWithItem": "In {count, plural, one {# Outfit} other {# Outfits}}"
     },
-    "washInterval": "Waschintervall"
+    "washInterval": "Waschintervall",
+    "dropToAddImages": "Zum Hinzufügen ablegen",
+    "imageUploadFailed": "Bild konnte nicht hochgeladen werden",
+    "notAnImage": "Nur Bilddateien können hinzugefügt werden"
   },
   "lightbox": {
     "openInWardrobe": "Im Kleiderschrank öffnen"

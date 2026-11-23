@@ -31,8 +31,9 @@
     "typeLabel": "어떤 종류의 옷인가요?",
     "typePlaceholder": "종류 선택...",
     "uploadError": "아이템 업로드에 실패했어요. 다시 시도해 주세요.",
-    "uploadPrompt": "클릭하여 업로드하거나 사진 찍기",
-    "uploadSuccess": "아이템이 옷장에 추가되었어요!"
+    "uploadPrompt": "클릭하거나 사진을 끌어다 놓거나 촬영하세요",
+    "uploadSuccess": "아이템이 옷장에 추가되었어요!",
+    "notAnImage": "이미지 파일만 추가할 수 있습니다"
   },
   "location": {
     "cityLabel": "도시/지역 이름",
