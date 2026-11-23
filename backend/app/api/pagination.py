@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from fastapi import Query
 
-DEFAULT_PAGE_SIZE = 20
+DEFAULT_PAGE_SIZE = 100
 MAX_PAGE_SIZE = 100
 
 

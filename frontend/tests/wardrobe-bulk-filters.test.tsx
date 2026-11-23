@@ -102,7 +102,7 @@ describe('item list query', () => {
     const [, options] = vi.mocked(api.get).mock.calls.find(([path]) => path === '/items')!
     expect((options as { params: Record<string, string> }).params).toEqual({
       page: '1',
-      page_size: '20',
+      page_size: '100',
       type: 'shirt',
       subtype: 'polo',
       colors: 'red,navy',

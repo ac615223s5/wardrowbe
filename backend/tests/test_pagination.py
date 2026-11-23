@@ -25,10 +25,10 @@ async def things_client():
         yield c
 
 
-async def test_defaults_to_the_first_page_of_twenty(things_client):
+async def test_defaults_to_the_first_page_of_a_hundred(things_client):
     response = await things_client.get("/things")
     assert response.status_code == 200
-    assert response.json() == {"page": 1, "page_size": 20}
+    assert response.json() == {"page": 1, "page_size": 100}
 
 
 async def test_accepts_the_cap(things_client):
