@@ -118,7 +118,6 @@
   "loadError": "Failed to load outfits",
   "loadMore": "Load more",
   "new": {
-    "discardChanges": "Discard changes",
     "draft": {
       "found": "You have an unsaved draft from your last session. Resume it?",
       "resume": "Resume",
@@ -152,10 +151,7 @@
     },
     "wearToday": "Wear Today",
     "worn": {
-      "backToOutfit": "Back to outfit",
-      "description": "Worn outfits can't be edited because they're part of your wear history.",
-      "saveAsNew": "Save as new",
-      "title": "This outfit has been worn"
+      "editNotice": "You wore this outfit on {date}. Changing its items updates their wear history."
     },
     "defaultName": "Outfit · {date}"
   },

@@ -4,14 +4,14 @@ from uuid import uuid4
 
 import pytest
 import pytest_asyncio
+from sqlalchemy import select
 
-from app.models.item import ClothingItem, ItemStatus
+from app.models.item import ClothingItem, ItemHistory, ItemStatus
 from app.models.outfit import OutfitSource, OutfitStatus
 from app.models.user import User
 from app.services.studio_service import (
     ItemOwnershipError,
     OutfitNotTemplateError,
-    OutfitWornImmutableError,
     StudioService,
 )
 
@@ -401,29 +401,117 @@ async def test_patch_outfit_items(db_session, studio_user, wardrobe_items):
     assert len(updated.items) == 3
 
 
-@pytest.mark.asyncio
-async def test_patch_worn_outfit_raises(db_session, studio_user, wardrobe_items):
-    service = StudioService(db_session)
-    shirt, jeans = wardrobe_items[0], wardrobe_items[1]
+async def _wear_history(db_session, item_id):
+    result = await db_session.execute(select(ItemHistory).where(ItemHistory.item_id == item_id))
+    return list(result.scalars().all())
 
-    outfit = await service.create_from_scratch(
-        user=studio_user,
-        item_ids=[shirt.id, jeans.id],
+
+async def _make_worn_outfit(db_session, user, item_ids, worn_on=date(2020, 1, 2)):
+    outfit = await StudioService(db_session).create_from_scratch(
+        user=user,
+        item_ids=item_ids,
         occasion="casual",
         name=None,
-        scheduled_for=date.today(),
+        scheduled_for=worn_on,
         mark_worn=True,
         source_item_id=None,
     )
     await db_session.commit()
+    return outfit
 
-    with pytest.raises(OutfitWornImmutableError):
-        await service.patch_outfit(
-            user=studio_user,
-            outfit_id=outfit.id,
-            name=None,
-            items=[shirt.id],
-        )
+
+@pytest.mark.asyncio
+async def test_patch_worn_outfit_moves_wears_to_the_new_items(
+    db_session, studio_user, wardrobe_items
+):
+    shirt, jeans, sneakers = wardrobe_items[0], wardrobe_items[1], wardrobe_items[2]
+    worn_on = date(2020, 1, 2)
+    outfit = await _make_worn_outfit(db_session, studio_user, [shirt.id, jeans.id], worn_on)
+
+    updated = await StudioService(db_session).patch_outfit(
+        user=studio_user,
+        outfit_id=outfit.id,
+        name=None,
+        items=[shirt.id, sneakers.id],
+    )
+    await db_session.commit()
+
+    assert {i.item_id for i in updated.items} == {shirt.id, sneakers.id}
+    for item in (shirt, jeans, sneakers):
+        await db_session.refresh(item)
+
+    assert jeans.wear_count == 0
+    assert jeans.wears_since_wash == 0
+    assert jeans.last_worn_at is None
+    assert await _wear_history(db_session, jeans.id) == []
+
+    assert sneakers.wear_count == 1
+    assert sneakers.wears_since_wash == 1
+    assert sneakers.last_worn_at == worn_on
+    [history] = await _wear_history(db_session, sneakers.id)
+    assert history.outfit_id == outfit.id
+    assert history.worn_at == worn_on
+
+    assert shirt.wear_count == 1
+    assert len(await _wear_history(db_session, shirt.id)) == 1
+
+
+@pytest.mark.asyncio
+async def test_patch_worn_outfit_keeps_other_wears_of_a_removed_item(
+    db_session, studio_user, wardrobe_items
+):
+    shirt, jeans = wardrobe_items[0], wardrobe_items[1]
+    await _make_worn_outfit(db_session, studio_user, [shirt.id, jeans.id], date(2020, 1, 1))
+    later = await _make_worn_outfit(db_session, studio_user, [shirt.id, jeans.id], date(2020, 1, 5))
+
+    await StudioService(db_session).patch_outfit(
+        user=studio_user, outfit_id=later.id, name=None, items=[shirt.id]
+    )
+    await db_session.commit()
+    await db_session.refresh(jeans)
+
+    assert jeans.wear_count == 1
+    assert jeans.wears_since_wash == 1
+    assert jeans.last_worn_at == date(2020, 1, 1)
+
+
+@pytest.mark.asyncio
+async def test_patch_worn_outfit_leaves_a_washed_wear_counter_alone(
+    db_session, studio_user, wardrobe_items
+):
+    shirt, jeans = wardrobe_items[0], wardrobe_items[1]
+    outfit = await _make_worn_outfit(
+        db_session, studio_user, [shirt.id, jeans.id], date(2020, 1, 2)
+    )
+    await db_session.refresh(jeans)
+    jeans.wears_since_wash = 0
+    jeans.last_washed_at = date(2020, 1, 3)
+    await db_session.commit()
+
+    await StudioService(db_session).patch_outfit(
+        user=studio_user, outfit_id=outfit.id, name=None, items=[shirt.id]
+    )
+    await db_session.commit()
+    await db_session.refresh(jeans)
+
+    assert jeans.wear_count == 0
+    assert jeans.wears_since_wash == 0
+
+
+@pytest.mark.asyncio
+async def test_patch_outfit_occasion_updates_worn_history(db_session, studio_user, wardrobe_items):
+    shirt = wardrobe_items[0]
+    outfit = await _make_worn_outfit(db_session, studio_user, [shirt.id])
+
+    updated = await StudioService(db_session).patch_outfit(
+        user=studio_user, outfit_id=outfit.id, name=None, items=None, occasion="office"
+    )
+    await db_session.commit()
+
+    assert updated.occasion == "office"
+    [history] = await _wear_history(db_session, shirt.id)
+    await db_session.refresh(history)
+    assert history.occasion == "office"
 
 
 @pytest.mark.asyncio
@@ -527,9 +615,7 @@ async def test_items_ordered_canonically(db_session, studio_user, wardrobe_items
 
 
 @pytest.mark.asyncio
-async def test_default_name_is_numbered_when_already_taken(
-    db_session, studio_user, wardrobe_items
-):
+async def test_default_name_is_numbered_when_already_taken(db_session, studio_user, wardrobe_items):
     service = StudioService(db_session)
     shirt = wardrobe_items[0]
 

@@ -3,12 +3,12 @@ from datetime import UTC, date, datetime, timedelta
 from itertools import combinations
 from uuid import UUID
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, select, update
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.item import ClothingItem, ItemStatus
+from app.models.item import ClothingItem, ItemHistory, ItemStatus
 from app.models.outfit import (
     FamilyOutfitRating,
     Outfit,
@@ -383,6 +383,7 @@ class StudioService:
         outfit_id: UUID,
         name: str | None,
         items: list[UUID] | None,
+        occasion: str | None = None,
     ) -> Outfit:
         result = await self.db.execute(
             select(Outfit)
@@ -396,13 +397,21 @@ class StudioService:
         if outfit is None:
             raise LookupError("outfit not found")
 
+        worn_at = outfit.feedback.worn_at if outfit.feedback is not None else None
+
         if name is not None:
             outfit.name = name
 
-        if items is not None:
-            if outfit.feedback is not None and outfit.feedback.worn_at is not None:
-                raise OutfitWornImmutableError("cannot modify items on a worn outfit")
+        if occasion is not None and occasion != outfit.occasion:
+            outfit.occasion = occasion
+            if worn_at is not None:
+                await self.db.execute(
+                    update(ItemHistory)
+                    .where(ItemHistory.outfit_id == outfit.id)
+                    .values(occasion=occasion)
+                )
 
+        if items is not None:
             new_items = await validate_item_ownership(self.db, user.id, items)
             ordered = self._order_items_canonically(new_items)
 
@@ -421,6 +430,23 @@ class StudioService:
             for pos, item in enumerate(ordered):
                 self.db.add(OutfitItem(outfit_id=outfit.id, item_id=item.id, position=pos))
             await self.db.flush()
+
+            # On a worn outfit the items' wear history has to follow the change.
+            if worn_at is not None:
+                old_set, new_set = set(old_item_ids), set(new_item_ids)
+                item_service = ItemService(self.db)
+                await item_service.remove_outfit_wears(
+                    user.id, outfit.id, [i for i in old_item_ids if i not in new_set], worn_at
+                )
+                added_ids = [i for i in new_item_ids if i not in old_set]
+                if added_ids:
+                    await item_service.record_wears(
+                        user.id,
+                        added_ids,
+                        worn_at,
+                        occasion=outfit.occasion,
+                        outfit_id=outfit.id,
+                    )
 
             refreshed = await self._reload_outfit(outfit.id)
             if added or removed:

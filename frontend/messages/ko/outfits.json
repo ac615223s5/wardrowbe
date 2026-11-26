@@ -118,7 +118,6 @@
   "loadError": "코디를 불러오지 못했어요",
   "loadMore": "더 보기",
   "new": {
-    "discardChanges": "변경사항 취소",
     "draft": {
       "found": "지난 세션에서 저장하지 않은 초안이 있어요. 이어서 작성할까요?",
       "resume": "이어하기",
@@ -152,10 +151,7 @@
     },
     "wearToday": "오늘 입기",
     "worn": {
-      "backToOutfit": "코디로 돌아가기",
-      "description": "착용한 코디는 착용 기록의 일부라서 편집할 수 없어요.",
-      "saveAsNew": "새로 저장",
-      "title": "이미 착용한 코디예요"
+      "editNotice": "{date}에 이 코디를 입었어요. 아이템을 바꾸면 착용 기록도 함께 업데이트돼요."
     },
     "defaultName": "코디 · {date}"
   },

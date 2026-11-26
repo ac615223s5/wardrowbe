@@ -2,7 +2,7 @@ from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import and_, func, or_, select, text, update
+from sqlalchemy import and_, delete, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import attributes, selectinload
 
@@ -609,6 +609,49 @@ class ItemService:
             self.db.expire(item)
         await self.db.flush()
         return histories
+
+    # Undoes what record_wears did for these items when an outfit's wear is corrected, so
+    # removing an item from a worn outfit takes that wear back off the item.
+    async def remove_outfit_wears(
+        self, user_id: UUID, outfit_id: UUID, item_ids: list[UUID], worn_at: date
+    ) -> None:
+        if not item_ids:
+            return
+        deleted = await self.db.execute(
+            delete(ItemHistory)
+            .where(
+                ItemHistory.outfit_id == outfit_id,
+                ItemHistory.item_id.in_(item_ids),
+            )
+            .returning(ItemHistory.item_id)
+        )
+        removed_counts = Counter(row.item_id for row in deleted)
+        if not removed_counts:
+            return
+
+        result = await self.db.execute(
+            select(ClothingItem).where(
+                ClothingItem.id.in_(list(removed_counts)), ClothingItem.user_id == user_id
+            )
+        )
+        for item in result.scalars().all():
+            n = removed_counts[item.id]
+            item.wear_count = max((item.wear_count or 0) - n, 0)
+            # A wash after the wear already reset the counter, so only unwashed wears come off.
+            if item.last_washed_at is None or worn_at > item.last_washed_at:
+                item.wears_since_wash = max((item.wears_since_wash or 0) - n, 0)
+            effective_interval = (
+                item.wash_interval
+                if item.wash_interval is not None
+                else DEFAULT_WASH_INTERVALS.get(item.type, 3)
+            )
+            item.needs_wash = item.wears_since_wash >= effective_interval
+            if item.last_worn_at == worn_at:
+                latest = await self.db.scalar(
+                    select(func.max(ItemHistory.worn_at)).where(ItemHistory.item_id == item.id)
+                )
+                item.last_worn_at = latest
+        await self.db.flush()
 
     async def log_wash(
         self,

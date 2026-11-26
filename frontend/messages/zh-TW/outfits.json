@@ -118,7 +118,6 @@
   "loadError": "載入穿搭失敗",
   "loadMore": "載入更多",
   "new": {
-    "discardChanges": "捨棄變更",
     "draft": {
       "found": "你上次還有未儲存的草稿，要繼續編輯嗎？",
       "resume": "繼續編輯",
@@ -152,10 +151,7 @@
     },
     "wearToday": "今天穿",
     "worn": {
-      "backToOutfit": "返回穿搭",
-      "description": "已穿過的穿搭無法編輯，因為它們屬於你的穿著紀錄。",
-      "saveAsNew": "另存為新穿搭",
-      "title": "這套穿搭已穿過"
+      "editNotice": "你在 {date} 穿過這套搭配。變更單品會同步更新它們的穿著紀錄。"
     },
     "defaultName": "搭配 · {date}"
   },

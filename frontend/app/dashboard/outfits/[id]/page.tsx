@@ -53,7 +53,6 @@ export default function OutfitDetailPage() {
 
   const isTemplate =
     outfit !== undefined && outfit !== null && outfit.scheduled_for === null;
-  const isWorn = !!outfit?.feedback?.worn_at;
 
   const { data: wearInstancesData } = useOutfits(
     isTemplate && outfitId ? { cloned_from_outfit_id: outfitId } : {},
@@ -209,14 +208,12 @@ export default function OutfitDetailPage() {
             {t('detail.saveToLookbook')}
           </Button>
         )}
-        {!isWorn && (
-          <Button variant="outline" asChild>
-            <Link href={`/dashboard/outfits/new?edit=${outfit.id}`}>
-              <Pencil className="h-4 w-4 mr-2" />
-              {tc('edit')}
-            </Link>
-          </Button>
-        )}
+        <Button variant="outline" asChild>
+          <Link href={`/dashboard/outfits/new?edit=${outfit.id}`}>
+            <Pencil className="h-4 w-4 mr-2" />
+            {tc('edit')}
+          </Link>
+        </Button>
         <Button
           variant="outline"
           className="text-destructive hover:text-destructive"

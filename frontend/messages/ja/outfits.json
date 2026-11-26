@@ -118,7 +118,6 @@
   "loadError": "コーデの読み込みに失敗しました",
   "loadMore": "もっと見る",
   "new": {
-    "discardChanges": "変更を破棄",
     "draft": {
       "found": "前回の未保存の下書きがあります。再開しますか？",
       "resume": "再開",
@@ -152,10 +151,7 @@
     },
     "wearToday": "今日着る",
     "worn": {
-      "backToOutfit": "コーデに戻る",
-      "description": "着用済みのコーデは着用履歴の一部のため編集できません。",
-      "saveAsNew": "新規として保存",
-      "title": "このコーデは着用済みです"
+      "editNotice": "このコーディネートは{date}に着用しました。アイテムを変更すると着用履歴も更新されます。"
     },
     "defaultName": "コーデ · {date}"
   },

@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { useSetTokenIfAvailable } from '@/lib/hooks/use-session-token';
 import type { Outfit } from '@/lib/hooks/use-outfits';
 import { queryKeys } from '@/lib/hooks/query-keys';
-import { invalidateEveryItemWearCache } from '@/lib/hooks/cache-invalidation';
+import { invalidateEveryItemWearCache, invalidateOutfitCaches } from '@/lib/hooks/cache-invalidation';
 
 export interface StudioCreatePayload {
   items: string[];
@@ -87,6 +87,7 @@ export function useWearToday(templateId: string) {
 export interface PatchOutfitPayload {
   name?: string;
   items?: string[];
+  occasion?: string;
 }
 
 export function usePatchOutfit() {
@@ -95,9 +96,10 @@ export function usePatchOutfit() {
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: PatchOutfitPayload }) =>
       api.patch<Outfit>(`/outfits/${id}`, payload),
-    onSuccess: (_, { id }) => {
-      qc.invalidateQueries({ queryKey: queryKeys.outfit(id) });
-      qc.invalidateQueries({ queryKey: queryKeys.outfits.all });
+    onSuccess: (outfit, { id, payload }) => {
+      invalidateOutfitCaches(qc, id);
+      // Changing the items of a worn outfit moves wears between items.
+      if (payload.items && outfit.feedback?.worn_at) invalidateEveryItemWearCache(qc);
     },
   });
 }

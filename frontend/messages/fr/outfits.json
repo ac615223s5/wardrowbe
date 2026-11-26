@@ -118,7 +118,6 @@
   "loadError": "Échec du chargement des tenues",
   "loadMore": "Charger plus",
   "new": {
-    "discardChanges": "Annuler les modifications",
     "draft": {
       "found": "Vous avez un brouillon non enregistré de votre dernière session. Le reprendre ?",
       "resume": "Reprendre",
@@ -152,10 +151,7 @@
     },
     "wearToday": "Porter aujourd'hui",
     "worn": {
-      "backToOutfit": "Retour à la tenue",
-      "description": "Les tenues portées ne peuvent pas être modifiées car elles font partie de votre historique.",
-      "saveAsNew": "Enregistrer comme nouvelle",
-      "title": "Cette tenue a été portée"
+      "editNotice": "Vous avez porté cette tenue le {date}. Modifier ses pièces met à jour leur historique de port."
     },
     "defaultName": "Tenue · {date}"
   },

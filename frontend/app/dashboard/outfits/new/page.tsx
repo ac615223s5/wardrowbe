@@ -4,24 +4,13 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import { AlertCircle, AlertTriangle, ChevronLeft, Loader2 } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ChevronLeft, History, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { CanvasPanel } from '@/components/studio/canvas-panel';
 import { DetailsPanel } from '@/components/studio/details-panel';
 import { ItemPicker } from '@/components/shared/item-picker';
-import { CloneToLookbookDialog } from '@/components/shared/clone-to-lookbook-dialog';
 import { ApiError, getErrorMessage } from '@/lib/api';
 import { useItems } from '@/lib/hooks/use-items';
 import { useOutfit } from '@/lib/hooks/use-outfits';
@@ -39,7 +28,6 @@ import {
   type StudioDraft,
 } from '@/lib/studio/draft-storage';
 import type { Item } from '@/lib/types';
-import { isWornImmutableError } from '@/lib/studio/errors';
 import { computeEditLoadPhase } from '@/lib/studio/edit-load';
 
 export default function StudioEditorPage() {
@@ -55,8 +43,6 @@ export default function StudioEditorPage() {
   const [draftPrompted, setDraftPrompted] = useState(false);
   const [pendingDraft, setPendingDraft] = useState<StudioDraft | null>(null);
   const [editLoaded, setEditLoaded] = useState(false);
-  const [wornConflictOpen, setWornConflictOpen] = useState(false);
-  const [cloneDialogOpen, setCloneDialogOpen] = useState(false);
 
   const createMutation = useCreateStudioOutfit();
   const patchMutation = usePatchOutfit();
@@ -75,11 +61,10 @@ export default function StudioEditorPage() {
 
   const editErrorStatus =
     editError instanceof ApiError ? editError.status : null;
-  const editOutfitIsWorn = !!editOutfit?.feedback?.worn_at;
+  const editWornAt = editOutfit?.feedback?.worn_at ?? null;
 
   useEffect(() => {
     if (!isEditMode || editLoaded || !editOutfit) return;
-    if (editOutfit.feedback?.worn_at) return;
     const items: StudioItem[] = editOutfit.items.map((item) => ({
       id: item.id,
       type: item.type,
@@ -197,15 +182,12 @@ export default function StudioEditorPage() {
           payload: {
             name: state.name.trim() || undefined,
             items: state.items.map((i) => i.id),
+            occasion: state.occasion ?? undefined,
           },
         });
         toast.success(t('new.outfitUpdated'));
         router.push(`/dashboard/outfits/${editId}`);
       } catch (error) {
-        if (isWornImmutableError(error)) {
-          setWornConflictOpen(true);
-          return;
-        }
         toast.error(getErrorMessage(error, t('new.saveError')));
       }
       return;
@@ -241,7 +223,6 @@ export default function StudioEditorPage() {
         isError: editIsError,
         errorStatus: editErrorStatus,
         hasData: !!editOutfit,
-        isWorn: editOutfitIsWorn,
         editLoaded,
       })
     : 'ready';
@@ -293,33 +274,6 @@ export default function StudioEditorPage() {
           </Button>
         </div>
       </div>
-    );
-  }
-
-  if (isEditMode && editPhase === 'wornImmutable' && editOutfit && editId) {
-    return (
-      <>
-        <div className="flex flex-col items-center justify-center h-[60vh] px-4 text-center">
-          <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
-          <h2 className="text-lg font-semibold mb-1">{t('new.worn.title')}</h2>
-          <p className="text-sm text-muted-foreground mb-4 max-w-md">
-            {t('new.worn.description')}
-          </p>
-          <div className="flex gap-2">
-            <Button variant="outline" asChild>
-              <Link href={`/dashboard/outfits/${editId}`}>{t('new.worn.backToOutfit')}</Link>
-            </Button>
-            <Button onClick={() => setCloneDialogOpen(true)}>{t('new.worn.saveAsNew')}</Button>
-          </div>
-        </div>
-        <CloneToLookbookDialog
-          open={cloneDialogOpen}
-          sourceOutfitId={editId}
-          sourceOccasion={editOutfit.occasion}
-          onClose={() => setCloneDialogOpen(false)}
-          onSuccess={(newId) => router.push(`/dashboard/outfits/${newId}`)}
-        />
-      </>
     );
   }
 
@@ -389,6 +343,20 @@ export default function StudioEditorPage() {
 
       <div className="flex-1 overflow-y-auto p-4">
         <div className="max-w-6xl mx-auto space-y-6">
+          {isEditMode && editWornAt && (
+            <div className="flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+              <History className="h-4 w-4 mt-0.5 shrink-0" />
+              <p>
+                {t('new.worn.editNotice', {
+                  date: format.dateTime(new Date(`${editWornAt}T00:00:00`), {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  }),
+                })}
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div>
               <h2 className="text-sm font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
@@ -426,44 +394,12 @@ export default function StudioEditorPage() {
             <ItemPicker
               selectedIds={selectedIds}
               onToggle={handleToggle}
-              hideNeedsWash={true}
+              hideNeedsWash={!editWornAt}
               emptyMessage={t('new.tabs.emptyWardrobe')}
             />
           </div>
         </div>
       </div>
-
-      <AlertDialog open={wornConflictOpen} onOpenChange={setWornConflictOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('new.worn.title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('new.worn.description')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('new.discardChanges')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setWornConflictOpen(false);
-                setCloneDialogOpen(true);
-              }}
-            >
-              {t('new.worn.saveAsNew')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {isEditMode && editId && editOutfit && (
-        <CloneToLookbookDialog
-          open={cloneDialogOpen}
-          sourceOutfitId={editId}
-          sourceOccasion={editOutfit.occasion}
-          onClose={() => setCloneDialogOpen(false)}
-          onSuccess={(newId) => router.push(`/dashboard/outfits/${newId}`)}
-        />
-      )}
     </div>
   );
 }

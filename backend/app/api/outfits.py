@@ -45,7 +45,6 @@ from app.services.recommendation_service import (
 from app.services.studio_service import (
     ItemOwnershipError,
     OutfitNotTemplateError,
-    OutfitWornImmutableError,
     StudioService,
 )
 from app.services.suggestion_cache import clear_suggestions
@@ -1384,6 +1383,7 @@ class PatchOutfitRequest(BaseModel):
 
     name: Annotated[str | None, Field(max_length=100)] = None
     items: Annotated[list[UUID] | None, Field(min_length=1, max_length=20)] = None
+    occasion: Occasion | None = None
 
 
 async def _run_learning_safely(db: AsyncSession, outfit_id: UUID, user_id: UUID) -> None:
@@ -1564,7 +1564,7 @@ async def patch_outfit_endpoint(
         str(current_user.id), "patch_outfit", max_requests=30, window_seconds=60
     )
 
-    if request.name is None and request.items is None:
+    if request.name is None and request.items is None and request.occasion is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error_code": "PATCH_EMPTY", "message": "No fields provided"},
@@ -1577,6 +1577,7 @@ async def patch_outfit_endpoint(
             outfit_id=outfit_id,
             name=request.name,
             items=request.items,
+            occasion=request.occasion,
         )
     except LookupError:
         raise HTTPException(
@@ -1589,14 +1590,6 @@ async def patch_outfit_endpoint(
             detail={
                 "error_code": "OUTFIT_ITEM_OWNERSHIP",
                 "message": "One or more items do not belong to you",
-            },
-        ) from None
-    except OutfitWornImmutableError:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={
-                "error_code": "OUTFIT_WORN_IMMUTABLE",
-                "message": "Cannot modify items on a worn outfit. Create a new lookbook entry instead.",
             },
         ) from None
 

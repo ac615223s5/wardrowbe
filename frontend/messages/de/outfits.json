@@ -118,7 +118,6 @@
   "loadError": "Outfits konnten nicht geladen werden",
   "loadMore": "Mehr laden",
   "new": {
-    "discardChanges": "Änderungen verwerfen",
     "draft": {
       "found": "Du hast einen ungespeicherten Entwurf aus deiner letzten Sitzung. Fortsetzen?",
       "resume": "Fortsetzen",
@@ -152,10 +151,7 @@
     },
     "wearToday": "Heute tragen",
     "worn": {
-      "backToOutfit": "Zurück zum Outfit",
-      "description": "Getragene Outfits können nicht bearbeitet werden, weil sie zu deinem Trageverlauf gehören.",
-      "saveAsNew": "Als neues speichern",
-      "title": "Dieses Outfit wurde bereits getragen"
+      "editNotice": "Du hast dieses Outfit am {date} getragen. Wenn du die Teile änderst, wird ihr Trageverlauf angepasst."
     },
     "defaultName": "Outfit · {date}"
   },

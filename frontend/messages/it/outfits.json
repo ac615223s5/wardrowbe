@@ -118,7 +118,6 @@
   "loadError": "Caricamento outfit fallito",
   "loadMore": "Carica altro",
   "new": {
-    "discardChanges": "Scarta modifiche",
     "draft": {
       "found": "Hai una bozza non salvata dalla tua ultima sessione. Riprenderla?",
       "resume": "Riprendi",
@@ -152,10 +151,7 @@
     },
     "wearToday": "Indossa oggi",
     "worn": {
-      "backToOutfit": "Torna all'outfit",
-      "description": "Gli outfit indossati non possono essere modificati perché fanno parte della tua cronologia.",
-      "saveAsNew": "Salva come nuovo",
-      "title": "Questo outfit è stato indossato"
+      "editNotice": "Hai indossato questo outfit il {date}. Modificare i capi ne aggiorna la cronologia d'uso."
     },
     "defaultName": "Outfit · {date}"
   },
